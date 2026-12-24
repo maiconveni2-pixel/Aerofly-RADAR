@@ -72,7 +72,7 @@ public class PilotService extends Service {
         // Without the overlay, requests go through a notification button (only when one fits the phase).
         boolean reqBtn = !Overlay.active && (Phase.clearance || Phase.pushback || Phase.taxi || Phase.takeoff || Phase.land);
         Notification.Builder nb = new Notification.Builder(c, "pilot")
-                .setContentTitle("Aerofly Connect")
+                .setContentTitle("Aerofly Radar")
                 .setContentText(Api.t(c, "Sharing your position", "Compartilhando sua posição"))
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setOngoing(true)

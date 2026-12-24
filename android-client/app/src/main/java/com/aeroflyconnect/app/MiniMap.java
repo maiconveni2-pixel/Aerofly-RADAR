@@ -42,7 +42,7 @@ final class MiniMap {
         this.ctx = ctx;
         holder = new FrameLayout(ctx);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF012C33);
+        bg.setColor(0xFF0B1730);
         bg.setStroke(1, Ui.STROKE);
         bg.setCornerRadius(radiusPx);
         holder.setBackground(bg);
@@ -89,9 +89,9 @@ final class MiniMap {
             @Override public void onReceiveValue(String v) {
                 if (v == null || v.length() < 4) return;
                 boolean f = v.charAt(1) == '1', hu = v.charAt(2) == '1';
-                bFollow.setBackground(Ui.shape(ctx, f ? 0xFF1E7480 : 0xCC012C33, Ui.STROKE, 8));
+                bFollow.setBackground(Ui.shape(ctx, f ? 0xFF2A6E86 : 0xCC012C33, Ui.STROKE, 8));
                 bHdg.setText(hu ? Api.t(ctx, "Heading up", "Proa acima") : Api.t(ctx, "North up", "Norte acima"));
-                bHdg.setBackground(Ui.shape(ctx, hu ? 0xFF1E7480 : 0xCC012C33, Ui.STROKE, 8));
+                bHdg.setBackground(Ui.shape(ctx, hu ? 0xFF2A6E86 : 0xCC012C33, Ui.STROKE, 8));
             }
         });
     }
@@ -112,7 +112,7 @@ final class MiniMap {
         if (web != null) return;
         try {
             web = new WebView(ctx);
-            web.setBackgroundColor(0xFF012C33);
+            web.setBackgroundColor(0xFF0B1730);
             web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             WebSettings s = web.getSettings();
             s.setJavaScriptEnabled(true);

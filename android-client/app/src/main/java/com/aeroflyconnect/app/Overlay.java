@@ -683,7 +683,7 @@ final class Overlay {
                 @Override protected void onDraw(Canvas c) {
                     super.onDraw(c);
                     float w = getWidth(), hh = getHeight();
-                    pt.setColor(0xFF00414B);
+                    pt.setColor(0xFF0A1428);
                     pt.setStyle(Paint.Style.FILL);
                     rf.set(w * 0.39f, hh * 0.18f, w * 0.61f, hh * 0.56f);
                     c.drawRoundRect(rf, w * 0.11f, w * 0.11f, pt);
@@ -732,7 +732,7 @@ final class Overlay {
                 @Override protected void onDraw(Canvas c) {
                     super.onDraw(c);
                     float w = getWidth(), hh = getHeight();
-                    pt.setColor(isEnabled() ? 0xFF00414B : 0x8000414B);
+                    pt.setColor(isEnabled() ? 0xFF0A1428 : 0x8000414B);
                     pt.setStyle(Paint.Style.FILL);
                     path.reset();
                     path.moveTo(w * 0.24f, hh * 0.24f);          // nose-left of the plane
@@ -1857,7 +1857,7 @@ final class Overlay {
     }
 
     private void tabStyle(Button b, boolean on) {
-        b.setBackground(on ? Ui.shape(ctx, 0xFF1E7480, 0xFF1E7480, 6) : null);
+        b.setBackground(on ? Ui.shape(ctx, 0xFF2A6E86, 0xFF2A6E86, 6) : null);
         b.setTextColor(on ? Ui.TXT : Ui.DIM);
     }
 

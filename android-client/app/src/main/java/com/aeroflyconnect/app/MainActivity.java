@@ -225,8 +225,8 @@ public class MainActivity extends Activity {
         Ui.pill(this, info);
         root.addView(info, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         TextView title = text("", 28, true);
-        android.text.SpannableString ts = new android.text.SpannableString("AEROFLY CONNECT");
-        ts.setSpan(new android.text.style.ForegroundColorSpan(Ui.CYAN), 8, 15, 0);
+        android.text.SpannableString ts = new android.text.SpannableString("AEROFLY RADAR");
+        ts.setSpan(new android.text.style.ForegroundColorSpan(Ui.CYAN), 8, 13, 0);
         title.setText(ts);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, pad / 2, 0, 0);
@@ -760,7 +760,7 @@ public class MainActivity extends Activity {
         }
 
         // ----- Group code -----
-        LinearLayout grp = section(root, Api.t(this, "Aerofly Connect ATC Network", "Aerofly Connect ATC Network"));
+        LinearLayout grp = section(root, Api.t(this, "Aerofly Radar ATC Network", "Aerofly Radar ATC Network"));
         Api.key(this);   // loads Api.group
         final EditText grpIn = addField(grp, Api.t(this, "Network code from Discord (optional)", "Código da rede do Discord (opcional)"), Api.group, false, false);
         grpIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);   // no autocorrect/auto-capital
