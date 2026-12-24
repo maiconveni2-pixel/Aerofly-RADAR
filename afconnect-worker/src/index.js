@@ -16,6 +16,7 @@ import REPLAY_HTML from "./replay.js";
 import LOGBOOK_HTML from "./logbook.js";
 import FRIENDS_HTML from "./friends.js";
 import efb from "./efb.js";
+import RADAR from "./radar.js";
 const ROUTE_MAX = 200;   // SimBrief route points kept per flight
 const TTL_MS = 60_000;
 const ASSIGN_TTL_MS = 12 * 3600_000;
@@ -409,6 +410,8 @@ export default {
       return new Response(BOTS_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     if (url.pathname === "/manager" || url.pathname === "/manager/")
       return new Response(MANAGER_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    if (url.pathname === "/" || url.pathname === "/radar")
+      return new Response(RADAR, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     if (url.pathname === "/efb" || url.pathname.startsWith("/efb/")) return efb(url, env);
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "websocket expected" }, 426);
