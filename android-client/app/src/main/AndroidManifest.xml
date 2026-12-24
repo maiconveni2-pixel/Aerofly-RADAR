@@ -17,7 +17,7 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-        android:label="Aerofly Connect"
+        android:label="Radar Aerofly"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:theme="@style/AppTheme">
@@ -35,7 +35,7 @@
             android:exported="false"
             android:theme="@style/MapTheme"
             android:launchMode="singleTask"
-            android:taskAffinity="com.aeroflyconnect.app.map"
+            android:taskAffinity="com.aerofly.community.map"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden" />
