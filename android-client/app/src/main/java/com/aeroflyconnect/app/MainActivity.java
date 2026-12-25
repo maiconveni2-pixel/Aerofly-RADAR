@@ -181,15 +181,18 @@ public class MainActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.setBackground(Ui.ripple(this, Ui.CARD, Ui.STROKE, 20));
         c.setOnClickListener(click);
-        c.setGravity(Gravity.CENTER_HORIZONTAL);
-        c.addView(Ui.iconTile(this, icon, tint, 40));
-        TextView t = text(title, 15, true);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, pad / 3, 0, 0);
-        c.addView(t);
-        TextView d = dim(sub, 11);
-        d.setGravity(Gravity.CENTER);
-        c.addView(d);
+        c.setOrientation(LinearLayout.HORIZONTAL);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.addView(Ui.iconTile(this, icon, tint, 50));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(pad / 2, 0, pad / 2, 0);
+        TextView t = text(title, 17, true);
+        col.addView(t);
+        col.addView(dim(sub, 12));
+        c.addView(col, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        c.addView(Ui.icon(this, Ui.ICON_CHEVRON, tint, 18));
+        c.setTag(t);
         return c;
     }
 
@@ -226,15 +229,8 @@ public class MainActivity extends Activity {
         LinearLayout root = column();
         root.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        TextView title = text("", 28, true);
-        android.text.SpannableString ts = new android.text.SpannableString("AEROFLY RADAR");
-        ts.setSpan(new android.text.style.ForegroundColorSpan(Ui.CYAN), 8, 13, 0);
-        title.setText(ts);
-        title.setTextSize(22);
-        title.setLetterSpacing(0.04f);
-        root.addView(title, Ui.lp(this, 0));
-
-        root.addView(HomeBar.create(this), Ui.lp(this, 14));
+        root.addView(new RadarHero(this), Ui.lp(this, 0));
+        root.addView(HomeBar.create(this), Ui.lp(this, 12));
 
         menuOnline = dim("", 13);
         menuOnline.setTypeface(Typeface.MONOSPACE);
@@ -273,7 +269,7 @@ public class MainActivity extends Activity {
                 Api.t(this, "Scheduled flights & ATC slots: sign up", "Voos e posições ATC agendados: inscreva-se"),
                 new View.OnClickListener() { @Override public void onClick(View v) {
                     startActivity(new Intent(MainActivity.this, ControllerActivity.class).putExtra("page", "events")); } });
-        menuEvTitle = (TextView) ((LinearLayout) cEv).getChildAt(1);
+        menuEvTitle = (TextView) cEv.getTag();
         menuEvBase = menuEvTitle.getText().toString();
         LinearLayout cp = Ui.card(this);
         statPilots = statCard(cp, Api.t(this, "Pilots online", "Pilotos online"), Api.t(this, "connected", "conectados"));
@@ -282,8 +278,7 @@ public class MainActivity extends Activity {
         gridRow(root, cp, ca);
         TextView quick = text(Api.t(this, "Quick access", "Acesso rápido"), 15, true);
         root.addView(quick, Ui.lp(this, 18));
-        gridRow(root, cPilot, cCtl);
-        gridRow(root, cTrain, cEv);
+        for (View item : new View[]{cPilot, cCtl, cTrain, cEv}) root.addView(item, Ui.lp(this, 10));
         TextView version = dim("v" + BuildConfig.VERSION_NAME, 11);
         version.setGravity(Gravity.CENTER);
         root.addView(version, Ui.lp(this, 14));
