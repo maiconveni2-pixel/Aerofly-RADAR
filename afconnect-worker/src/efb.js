@@ -17,6 +17,11 @@ input,textarea{font:inherit;width:100%;box-sizing:border-box;background:#08111f;
 <div class="c"><h4>COMBUSTÍVEL (SIMBRIEF)</h4><div class="n" id="fuel">-</div><small>Total de rampa</small></div>
 <div class="c"><h4>CINTOS</h4><div class="n" id="luz">OFF</div><button id="cinto">Ligar / desligar</button></div></div>
 <div class="c"><h4>PLANO DE VOO</h4><div id="fixos"><small>Importe em Plano.</small></div><b id="total"></b></div>
+<div class="g"><div class="c"><h4>STATUS DO VOO</h4><div id="status">Sem plano</div><small id="prox"></small></div>
+<div class="c"><h4>CARTA ATUAL</h4><img id="mini" alt=""><button data-a="cartas">Abrir cartas</button></div>
+<div class="c"><h4>DOCUMENTOS</h4><button data-a="cartas">Cartas</button> <button data-a="notas">Anotações</button> <a class="b" href="https://aisweb.decea.mil.br" target="_blank">AISWEB</a></div></div>
+<div class="g"><div class="c" style="grid-column:span 2"><h4>PESO E BALANÇO (digite em kg)</h4><input id="p1" type="number" placeholder="Peso vazio"><input id="p2" type="number" placeholder="Carga e passageiros"><input id="p3" type="number" placeholder="Combustível"><input id="p4" type="number" placeholder="Máximo de decolagem"><div class="n" id="peso">-</div></div>
+<div class="c"><h4>CHECKLIST</h4><div id="check"></div></div></div>
 <div class="c"><h4>ACESSO RÁPIDO</h4><div class="g"><button id="calc">Calculadora</button><button id="conv">Conversor</button><button id="crono">Cronômetro</button>
 <button data-a="notas">Anotações</button><button id="clima">Clima</button><a class="b" href="https://aisweb.decea.mil.br/?i=notam" target="_blank">NOTAMs</a></div><div class="n" id="res"></div></div></section>
 <section id="plano"><div class="c"><h4>SIMBRIEF</h4><input id="user" placeholder="Usuário ou Pilot ID"><button id="importar">Importar</button><div id="ofp"></div></div></section>
@@ -38,6 +43,7 @@ function rota(de,para,alt){$('de').textContent=de||'----';$('para').textContent=
 const nm=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 6880*Math.asin(Math.sqrt(x))};
 function mostrar(p){plano=p;const f=p.fixos,v=n=>(p.resumo.find(r=>r[0]===n)||[])[1];let t=0;$('fixos').textContent='';
  f.forEach((x,i)=>{const d=i?nm(f[i-1],x):0;t+=d;const l=el('div','');l.className='fix';l.append(el('b',x.n),el('small',i?d.toFixed(0)+' NM':''));$('fixos').append(l)});
+ $('status').textContent='Plano carregado';$('prox').textContent=f[1]?'Primeiro ponto: '+f[1].n:'';
  $('total').textContent='Distância total: '+t.toFixed(0)+' NM';$('fuel').textContent=v('Combustível')||'-';
  $('ofp').textContent='';for(const [n,x] of p.resumo)$('ofp').append(el('small',n),el('div',x||'-'));
  rota(f[0].n,f[f.length-1].n,+v('Nível (ft)')||0)}
@@ -61,6 +67,13 @@ async function buscar(){const k=cod(),l=$('lista');l.textContent='';$('img').rem
  const a=el('a','Cartas oficiais (AISWEB)');a.className='b';a.target='_blank';a.href='https://aisweb.decea.mil.br/?i=aerodromos&codigo='+k;l.append(a)}
 $('buscar').onclick=buscar;$('add').onclick=()=>{if(cod().length===4)$('arq').click()};
 $('arq').onchange=async()=>{const f=$('arq').files[0];if(f){await op('readwrite',s=>s.put(f,cod()+' '+(prompt('Nome da carta','ILS')||'Carta')));buscar()}};
+const fases=['Before Start','After Start','Before Taxi','Before Takeoff','After Takeoff'];let feitos={};try{feitos=JSON.parse(ler('check')||'{}')}catch(e){}
+for(const f of fases){const b=el('button',''),pinta=()=>b.textContent=(feitos[f]?'✅ ':'○ ')+f;pinta();b.style.cssText='display:block;width:100%;margin:3px 0;text-align:left';
+ b.onclick=()=>{feitos[f]=!feitos[f];pinta();gravar('check',JSON.stringify(feitos))};$('check').append(b)}
+function pesar(){const v=['p1','p2','p3','p4'].map(i=>+$(i).value||0);['p1','p2','p3','p4'].forEach(i=>gravar(i,$(i).value));
+ const t=v[0]+v[1]+v[2];$('peso').textContent=t?t.toLocaleString('pt-BR')+' kg'+(v[3]?(t>v[3]?' ⚠ acima do máximo':' ✓ dentro do máximo'):''):'-'}
+for(const i of ['p1','p2','p3','p4']){$(i).value=ler(i);$(i).oninput=pesar}pesar();
+op('readonly',s=>s.getAllKeys()).then(async k=>{if(k.length)$('mini').src=URL.createObjectURL(await op('readonly',s=>s.get(k[k.length-1])))}).catch(()=>{});
 $('user').value=ler('sb');try{if(ler('ofp'))mostrar(JSON.parse(ler('ofp')))}catch(e){}
 if(q.get('arr')||q.get('dep'))rota(q.get('dep'),q.get('arr'),+q.get('alt')||0);
 </script></body></html>`;
