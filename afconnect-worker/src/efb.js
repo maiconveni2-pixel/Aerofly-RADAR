@@ -11,19 +11,20 @@ section{display:none}section.on{display:block}.c{background:#0a1424;border:1px s
 .fix{display:flex;justify-content:space-between;padding:6px 0 6px 12px;border-left:3px solid #2f7bd9}
 input,textarea{font:inherit;width:100%;box-sizing:border-box;background:#08111f;color:inherit;border:1px solid #24406a;border-radius:10px;padding:10px;margin:4px 0}
 #img{width:100%}
-</style></head><body><nav></nav><main><header>AEROFLY <small>EFB</small></header>
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body><nav></nav><main><header>AEROFLY <small>EFB</small></header>
 <section id="inicio"><div class="c rota"><div><b id="de">----</b><small>Partida</small></div><div>✈ - - - - <span id="fl"></span> - - - -</div><div><b id="para">----</b><small>Chegada</small></div></div>
 <div class="g"><div class="c"><h4>CONDIÇÕES NO DESTINO</h4><div class="n" id="temp">-</div><small id="vento">Informe o destino</small></div>
 <div class="c"><h4>COMBUSTÍVEL (SIMBRIEF)</h4><div class="n" id="fuel">-</div><small>Total de rampa</small></div>
 <div class="c"><h4>CINTOS</h4><div class="n" id="luz">OFF</div><button id="cinto">Ligar / desligar</button></div></div>
-<div class="c"><h4>PLANO DE VOO</h4><div id="fixos"><small>Importe em Plano.</small></div><b id="total"></b></div>
+<div class="g" style="grid-template-columns:1fr 1fr"><div class="c"><h4>PLANO DE VOO</h4><div id="fixos"><small>Importe em Plano.</small></div><b id="total"></b></div><div class="c"><h4>MAPA</h4><div id="mapa" style="height:240px;border-radius:10px"></div></div></div>
 <div class="g"><div class="c"><h4>STATUS DO VOO</h4><div id="status">Sem plano</div><small id="prox"></small></div>
 <div class="c"><h4>CARTA ATUAL</h4><img id="mini" alt=""><button data-a="cartas">Abrir cartas</button></div>
 <div class="c"><h4>DOCUMENTOS</h4><button data-a="cartas">Cartas</button> <button data-a="notas">Anotações</button> <a class="b" href="https://aisweb.decea.mil.br" target="_blank">AISWEB</a></div></div>
 <div class="g"><div class="c" style="grid-column:span 2"><h4>PESO E BALANÇO (digite em kg)</h4><input id="p1" type="number" placeholder="Peso vazio"><input id="p2" type="number" placeholder="Carga e passageiros"><input id="p3" type="number" placeholder="Combustível"><input id="p4" type="number" placeholder="Máximo de decolagem"><div class="n" id="peso">-</div></div>
 <div class="c"><h4>CHECKLIST</h4><div id="check"></div></div></div>
 <div class="c"><h4>ACESSO RÁPIDO</h4><div class="g"><button id="calc">Calculadora</button><button id="conv">Conversor</button><button id="crono">Cronômetro</button>
-<button data-a="notas">Anotações</button><button id="clima">Clima</button><a class="b" href="https://aisweb.decea.mil.br/?i=notam" target="_blank">NOTAMs</a></div><div class="n" id="res"></div></div></section>
+<button data-a="notas">Anotações</button><button id="clima">Clima</button><a class="b" href="https://aisweb.decea.mil.br/?i=notam" target="_blank">NOTAMs</a></div><div class="n" id="res"></div></div>
+<div class="c"><h4>AERONAVE</h4><div id="aviao"><small>Preencha a matrícula no app.</small></div></div></section>
 <section id="plano"><div class="c"><h4>SIMBRIEF</h4><input id="user" placeholder="Usuário ou Pilot ID"><button id="importar">Importar</button><div id="ofp"></div></div></section>
 <section id="cartas"><div class="c"><h4>CARTAS</h4><input id="icao" maxlength="4" placeholder="Aeroporto (ICAO)"><button id="buscar">Buscar</button> <button id="add">Adicionar imagem</button><input id="arq" type="file" accept="image/*" hidden><div id="lista"></div><img id="img" alt=""></div></section>
 <section id="notas"><div class="c"><h4>ANOTAÇÕES</h4><textarea id="txt" rows="12"></textarea></div></section>
@@ -36,14 +37,16 @@ function ir(id){for(const s of document.querySelectorAll('section'))s.classList.
  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.a===id)}
 for(const [id,i,n] of abas){const b=el('button',n);b.dataset.a=id;b.prepend(el('b',i));document.querySelector('nav').append(b)}
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>ir(b.dataset.a);ir('inicio');
-let plano=null;const ler=k=>{try{return localStorage[k]||''}catch(e){return''}},gravar=(k,v)=>{try{localStorage[k]=v}catch(e){}};
+let plano=null,mapa,linha,trafego;const ler=k=>{try{return localStorage[k]||''}catch(e){return''}},gravar=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 async function clima(k){if(k.length!==4)return;try{const m=await(await fetch('/efb/metar?icao='+k)).json();
  $('temp').textContent=m.temp+' °C';$('vento').textContent='Vento '+m.wdir+'° / '+m.wspd+' kt'}catch(e){$('vento').textContent='Sem METAR para '+k}}
 function rota(de,para,alt){$('de').textContent=de||'----';$('para').textContent=para||'----';$('fl').textContent=alt>999?'FL'+String(Math.round(alt/100)).padStart(3,'0'):'';clima(para||'')}
 const nm=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 6880*Math.asin(Math.sqrt(x))};
+function desenhar(f){if(!mapa){setTimeout(()=>mapa&&desenhar(f),500);return}linha.clearLayers();
+ const p=f.map(x=>[x.lat,x.lon]);L.polyline(p,{color:'#22d3c5',weight:3}).addTo(linha);mapa.fitBounds(p,{padding:[20,20]})}
 function mostrar(p){plano=p;const f=p.fixos,v=n=>(p.resumo.find(r=>r[0]===n)||[])[1];let t=0;$('fixos').textContent='';
  f.forEach((x,i)=>{const d=i?nm(f[i-1],x):0;t+=d;const l=el('div','');l.className='fix';l.append(el('b',x.n),el('small',i?d.toFixed(0)+' NM':''));$('fixos').append(l)});
- $('status').textContent='Plano carregado';$('prox').textContent=f[1]?'Primeiro ponto: '+f[1].n:'';
+ desenhar(f);$('status').textContent='Plano carregado';$('prox').textContent=f[1]?'Primeiro ponto: '+f[1].n:'';
  $('total').textContent='Distância total: '+t.toFixed(0)+' NM';$('fuel').textContent=v('Combustível')||'-';
  $('ofp').textContent='';for(const [n,x] of p.resumo)$('ofp').append(el('small',n),el('div',x||'-'));
  rota(f[0].n,f[f.length-1].n,+v('Nível (ft)')||0)}
@@ -74,6 +77,17 @@ function pesar(){const v=['p1','p2','p3','p4'].map(i=>+$(i).value||0);['p1','p2'
  const t=v[0]+v[1]+v[2];$('peso').textContent=t?t.toLocaleString('pt-BR')+' kg'+(v[3]?(t>v[3]?' ⚠ acima do máximo':' ✓ dentro do máximo'):''):'-'}
 for(const i of ['p1','p2','p3','p4']){$(i).value=ler(i);$(i).oninput=pesar}pesar();
 op('readonly',s=>s.getAllKeys()).then(async k=>{if(k.length)$('mini').src=URL.createObjectURL(await op('readonly',s=>s.get(k[k.length-1])))}).catch(()=>{});
+if(window.Tablet){for(const [n,i,t] of [[1,'◉','Rádio ATC'],[2,'✈','Voo'],[3,'◰','Mapa'],[4,'☑','Lista'],[-1,'⏻','Desligar']]){
+ const b=el('button',t);b.prepend(el('b',i));b.onclick=()=>window.Tablet.ir(n);document.querySelector('nav').append(b)}}
+if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setView([-15,-50],3);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(mapa);
+ linha=L.layerGroup().addTo(mapa);trafego=L.layerGroup().addTo(mapa);
+ const ver=async()=>{try{const r=await fetch('/api/traffic?lat=0&lon=0&radius_miles=25000',{headers:{'X-API-Key':'efb-mapa'}});
+  trafego.clearLayers();for(const a of (await r.json()).aircraft||[])if(!a.positions&&isFinite(a.latitude))L.circleMarker([a.latitude,a.longitude],{radius:5,color:'#ffb454'}).bindTooltip(String(a.nick||a.callsign||'').replace(/[<>&]/g,'')).addTo(trafego)}catch(e){}setTimeout(ver,4000)};ver()}
+const reg=(q.get('livery')||'').trim().toUpperCase();
+if(reg.length>3)fetch('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(reg)).then(r=>r.json()).then(j=>{const f=j.photos&&j.photos[0],c=$('aviao');c.textContent='';
+ if(!f){c.textContent='Sem foto para '+reg;return}const a=el('a',''),i=el('img','');a.href=f.link;a.target='_blank';i.src=f.thumbnail_large.src;i.style.cssText='width:100%;border-radius:10px';a.append(i);
+ c.append(el('b',reg),a,el('small','© '+f.photographer+' / Planespotters.net'))}).catch(()=>{$('aviao').textContent='Não consegui buscar a foto.'});
 $('user').value=ler('sb');try{if(ler('ofp'))mostrar(JSON.parse(ler('ofp')))}catch(e){}
 if(q.get('arr')||q.get('dep'))rota(q.get('dep'),q.get('arr'),+q.get('alt')||0);
 </script></body></html>`;
