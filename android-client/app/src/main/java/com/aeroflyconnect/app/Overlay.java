@@ -1529,7 +1529,9 @@ final class Overlay {
             q.leftMargin = dp(5); q.rightMargin = dp(5);
             row.addView(tile(icons[i], names[i], targets[i]), q);
         }
+        homePane.addView(EfbHome.top(ctx), EfbHome.margin(ctx));
         homePane.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        homePane.addView(EfbHome.tools(ctx), EfbHome.margin(ctx));
         homeInfo = new TextView(ctx);
         homeInfo.setTextSize(10); homeInfo.setTextColor(Ui.DIM); homeInfo.setGravity(Gravity.CENTER); homeInfo.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams hi = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
