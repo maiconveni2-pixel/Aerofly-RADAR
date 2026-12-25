@@ -32,7 +32,7 @@ input,textarea{font:inherit;width:100%;box-sizing:border-box;background:#08111f;
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);
 const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-const abas=[['inicio','⌂','Início'],['plano','☰','Plano'],['cartas','▤','Cartas'],['notas','✎','Notas'],['atc','◎','ATC']];
+const abas=[['inicio','⌂','Início'],['plano','☰','Plano'],['cartas','▤','Cartas'],['notas','✎','Notas'],['atc','◎','Radar']];
 function ir(id){for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);
  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.a===id)}
 for(const [id,i,n] of abas){const b=el('button',n);b.dataset.a=id;b.prepend(el('b',i));document.querySelector('nav').append(b)}
@@ -77,7 +77,7 @@ function pesar(){const v=['p1','p2','p3','p4'].map(i=>+$(i).value||0);['p1','p2'
  const t=v[0]+v[1]+v[2];$('peso').textContent=t?t.toLocaleString('pt-BR')+' kg'+(v[3]?(t>v[3]?' ⚠ acima do máximo':' ✓ dentro do máximo'):''):'-'}
 for(const i of ['p1','p2','p3','p4']){$(i).value=ler(i);$(i).oninput=pesar}pesar();
 op('readonly',s=>s.getAllKeys()).then(async k=>{if(k.length)$('mini').src=URL.createObjectURL(await op('readonly',s=>s.get(k[k.length-1])))}).catch(()=>{});
-if(window.Tablet){for(const [n,i,t] of [[1,'◉','Rádio ATC'],[2,'✈','Voo'],[3,'◰','Mapa'],[4,'☑','Lista'],[-1,'⏻','Desligar']]){
+if(window.Tablet){for(const [n,i,t] of [[1,'◉','Rádio ATC'],[2,'✈','Voo'],[3,'◰','Mapa'],[4,'☑','Lista'],[-1,'✕','Fechar']]){
  const b=el('button',t);b.prepend(el('b',i));b.onclick=()=>window.Tablet.ir(n);document.querySelector('nav').append(b)}}
 if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setView([-15,-50],3);
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(mapa);
@@ -85,6 +85,9 @@ if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setV
  const ver=async()=>{try{const r=await fetch('/api/traffic?lat=0&lon=0&radius_miles=25000',{headers:{'X-API-Key':'efb-mapa'}});
   trafego.clearLayers();for(const a of (await r.json()).aircraft||[])if(!a.positions&&isFinite(a.latitude))L.circleMarker([a.latitude,a.longitude],{radius:5,color:'#ffb454'}).bindTooltip(String(a.nick||a.callsign||'').replace(/[<>&]/g,'')).addTo(trafego)}catch(e){}setTimeout(ver,4000)};ver()}
 const reg=(q.get('livery')||'').trim().toUpperCase();
+if(reg.length>3){const l=el('img','');l.style.cssText='height:56px;border-radius:10px;margin:4px 0;display:block';l.onerror=()=>{l.remove();c2.remove()};
+ const c2=el('a','Logos provided by Logo.dev');c2.href='https://logo.dev';c2.target='_blank';c2.style.cssText='display:block;font-size:11px;color:#8ea0bd';
+ l.src='/efb/logo?reg='+encodeURIComponent(reg);$('aviao').before(l,c2)}
 if(reg.length>3)fetch('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(reg)).then(r=>r.json()).then(j=>{const f=j.photos&&j.photos[0],c=$('aviao');c.textContent='';
  if(!f){c.textContent='Sem foto para '+reg;return}const a=el('a',''),i=el('img','');a.href=f.link;a.target='_blank';i.src=f.thumbnail_large.src;i.style.cssText='width:100%;border-radius:10px';a.append(i);
  c.append(el('b',reg),a,el('small','© '+f.photographer+' / Planespotters.net'))}).catch(()=>{$('aviao').textContent='Não consegui buscar a foto.'});
@@ -128,6 +131,16 @@ export default async function efb(url, env) {
       const id = encodeURIComponent(url.searchParams.get("icao") || "");
       const r = await fetch("https://aviationweather.gov/api/data/metar?format=json&ids=" + id);
       return json((await r.json())[0] || null, r.ok ? 200 : 502);
+    }
+    // logo da companhia: matrícula -> operador (adsbdb) -> imagem (Logo.dev)
+    if (url.pathname === "/efb/logo") {
+      const reg = (url.searchParams.get("reg") || "").toUpperCase();
+      if (!env.LOGO_TOKEN || !/^[A-Z0-9-]{4,10}$/.test(reg)) return new Response("", { status: 404 });
+      const r = await fetch("https://api.adsbdb.com/v0/aircraft/" + reg);
+      const dono = r.ok && (await r.json()).response?.aircraft?.registered_owner;
+      if (!dono) return new Response("", { status: 404 });
+      return Response.redirect("https://img.logo.dev/name/" + encodeURIComponent(dono) +
+        "?size=128&format=png&fallback=404&token=" + env.LOGO_TOKEN, 302);
     }
     if (url.pathname === "/efb/cartas") return await cartas((url.searchParams.get("icao") || "").toUpperCase(), env);
   } catch (e) {
