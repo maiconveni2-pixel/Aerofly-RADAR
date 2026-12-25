@@ -219,21 +219,18 @@ public class MainActivity extends Activity {
         LinearLayout root = column();
         root.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        TextView info = text("v" + BuildConfig.VERSION_NAME, 12, true);
-        info.setTextColor(Ui.CYAN);
-        info.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        Ui.pill(this, info);
-        root.addView(info, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         TextView title = text("", 28, true);
         android.text.SpannableString ts = new android.text.SpannableString("AEROFLY RADAR");
         ts.setSpan(new android.text.style.ForegroundColorSpan(Ui.CYAN), 8, 13, 0);
         title.setText(ts);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, pad / 2, 0, 0);
+        title.setLetterSpacing(0.04f);
         root.addView(title);
         TextView subt = dim(Api.t(this, "Live Multiplayer & Virtual ATC Network", "Multiplayer ao vivo e rede ATC virtual"), 14);
         subt.setGravity(Gravity.CENTER);
         root.addView(subt);
+
+        root.addView(HomeBar.create(this), Ui.lp(this, 14));
 
         menuOnline = dim("", 13);
         menuOnline.setTypeface(Typeface.MONOSPACE);
@@ -274,8 +271,13 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(MainActivity.this, ControllerActivity.class).putExtra("page", "events")); } });
         menuEvTitle = (TextView) ((LinearLayout) cEv).getChildAt(1);
         menuEvBase = menuEvTitle.getText().toString();
+        TextView quick = text(Api.t(this, "Quick access", "Acesso rápido"), 15, true);
+        root.addView(quick, Ui.lp(this, 18));
         gridRow(root, cPilot, cCtl);
         gridRow(root, cTrain, cEv);
+        TextView version = dim("v" + BuildConfig.VERSION_NAME, 11);
+        version.setGravity(Gravity.CENTER);
+        root.addView(version, Ui.lp(this, 14));
 
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
