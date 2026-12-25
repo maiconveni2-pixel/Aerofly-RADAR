@@ -1530,6 +1530,22 @@ final class Overlay {
         if (!url.equals(efbUrl)) { efbUrl = url; efbWeb.loadUrl(url); }
     }
 
+    private void tecladoEfb(boolean abrir) {
+        if (root == null || efbWeb == null || typing) return;
+        final android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager)
+                ctx.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (abrir) lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        else {
+            im.hideSoftInputFromWindow(efbWeb.getWindowToken(), 0);
+            lp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; // devolve o foco ao jogo
+        }
+        try { wm.updateViewLayout(root, lp); } catch (Exception ignored) { }
+        if (abrir) h.postDelayed(new Runnable() { @Override public void run() {
+            efbWeb.requestFocus();
+            im.showSoftInput(efbWeb, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        } }, 200);
+    }
+
     private void buildHome() {
         homePane = new LinearLayout(ctx);
         homePane.setOrientation(LinearLayout.VERTICAL);
@@ -1562,6 +1578,10 @@ final class Overlay {
         efb.addJavascriptInterface(new Object() {
             @android.webkit.JavascriptInterface public void ir(final int n) {
                 h.post(new Runnable() { @Override public void run() { if (n < 0) powerOff(); else openPage(n); } });
+            }
+            // abre o teclado do celular quando um campo do EFB é tocado
+            @android.webkit.JavascriptInterface public void teclado(final boolean abrir) {
+                h.post(new Runnable() { @Override public void run() { tecladoEfb(abrir); } });
             }
         }, "Tablet");
         loadEfb();
