@@ -263,7 +263,7 @@ final class Overlay {
             panel = new LinearLayout(ctx);
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding(dp(6), dp(2), dp(6), dp(6));
-            panel.setBackground(Ui.shape(ctx, 0xEB012C33, Ui.STROKE, 12));
+            panel.setBackground(Ui.shape(ctx, 0xF5050D1C, Ui.STROKE, 12));
 
             LinearLayout head = new LinearLayout(ctx);
             head.setOrientation(LinearLayout.HORIZONTAL);
@@ -357,7 +357,7 @@ final class Overlay {
             TextView pwr = new TextView(ctx);
             pwr.setText("PWR"); pwr.setTextSize(8); pwr.setTypeface(Typeface.MONOSPACE, Typeface.BOLD); pwr.setGravity(Gravity.CENTER);
             pwr.setTextColor(0xFFD8D4C8);
-            pwr.setBackground(Ui.ripple(ctx, 0xFF2A2D31, 0x44FFFFFF, 4));
+            pwr.setBackground(Ui.ripple(ctx, 0xFF0B1628, 0x44FFFFFF, 4));
             pwr.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { powerOff(); } });
             LinearLayout.LayoutParams pp0 = new LinearLayout.LayoutParams(dp(40), dp(20));
             pp0.leftMargin = dp(10);
@@ -888,7 +888,7 @@ final class Overlay {
             logCard = new LinearLayout(ctx);
             logCard.setOrientation(LinearLayout.VERTICAL);
             logCard.setPadding(dp(8), dp(6), dp(8), dp(6));
-            logCard.setBackground(Ui.shape(ctx, 0x66012C33, Ui.STROKE, 12));
+            logCard.setBackground(Ui.shape(ctx, 0xF00B1628, Ui.STROKE, 12));
             LinearLayout lh = new LinearLayout(ctx);
             lh.setOrientation(LinearLayout.HORIZONTAL);
             lh.setGravity(Gravity.CENTER_VERTICAL);
@@ -912,7 +912,7 @@ final class Overlay {
             menuCard = new LinearLayout(ctx);
             menuCard.setOrientation(LinearLayout.VERTICAL);
             menuCard.setPadding(dp(8), dp(6), dp(8), dp(6));
-            menuCard.setBackground(Ui.shape(ctx, 0x66012C33, Ui.STROKE, 12));
+            menuCard.setBackground(Ui.shape(ctx, 0xF00B1628, Ui.STROKE, 12));
             LinearLayout mh = new LinearLayout(ctx);
             mh.setOrientation(LinearLayout.HORIZONTAL);
             mh.setGravity(Gravity.CENTER_VERTICAL);
@@ -1031,7 +1031,7 @@ final class Overlay {
             tabletOn = false;
             retint(panel, false); tinted = false;
             panel.setPadding(dp(6), dp(2), dp(6), dp(6));
-            panel.setBackground(Ui.shape(ctx, 0xEB012C33, Ui.STROKE, 12));
+            panel.setBackground(Ui.shape(ctx, 0xF5050D1C, Ui.STROKE, 12));
             panel.setRotationX(0); panel.setRotationY(0); panel.setTranslationY(0); panel.setAlpha(1f);
             panel.setElevation(0); panel.setScaleX(1f); panel.setScaleY(1f);
             return;
@@ -1137,12 +1137,12 @@ final class Overlay {
         private final RectF r = new RectF();
         @Override public void draw(Canvas c) {
             float W = getBounds().width(), H = getBounds().height();
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFF17191C);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFF030814);
             r.set(0, 0, W, H); c.drawRoundRect(r, dp(18), dp(18), p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); p.setColor(0x88C8D0D4);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); p.setColor(0xAA2F7BD9);
             r.set(dp(1), dp(1), W - dp(1), H - dp(1)); c.drawRoundRect(r, dp(17), dp(17), p);
             float top = dp(32), left = dp(18), bot = H - dp(10), right = W - dp(18);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFF2A2D32);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFF07101F);
             r.set(left, top, right, bot); c.drawRoundRect(r, dp(10), dp(10), p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1)); p.setColor(0x55000000);
             c.drawRoundRect(r, dp(10), dp(10), p);
@@ -1151,9 +1151,9 @@ final class Overlay {
                 float y = top + gap + i * (kh + gap);
                 for (int side = 0; side < 2; side++) {
                     float x0 = side == 0 ? dp(3) : W - dp(14);
-                    p.setStyle(Paint.Style.FILL); p.setColor(0xFF24272B);
+                    p.setStyle(Paint.Style.FILL); p.setColor(0xFF0B1A33);
                     r.set(x0, y, x0 + dp(11), y + kh); c.drawRoundRect(r, dp(2), dp(2), p);
-                    p.setColor(0xFFC9C4B6); r.set(x0 + dp(2), y + kh / 2f - dp(1), x0 + dp(9), y + kh / 2f + dp(1)); c.drawRect(r, p);
+                    p.setColor(0xFF4DA3FF); r.set(x0 + dp(2), y + kh / 2f - dp(1), x0 + dp(9), y + kh / 2f + dp(1)); c.drawRect(r, p);
                 }
             }
         }
@@ -1211,8 +1211,8 @@ final class Overlay {
     private void styleKeys() {
         for (int i = 0; i < 5; i++) {
             boolean act = page == i;
-            keys[i].setTextColor(act ? 0xFF1E2227 : 0xFFD8D4C8);
-            keys[i].setBackground(Ui.ripple(ctx, act ? 0xFFE8EAED : 0xFF2A2D31, 0x44FFFFFF, 4));
+            keys[i].setTextColor(act ? 0xFFFFFFFF : 0xFF9FB3D1);
+            keys[i].setBackground(Ui.ripple(ctx, act ? 0xFF1665D8 : 0xFF0B1628, 0x44FFFFFF, 4));
         }
     }
 
@@ -1256,10 +1256,10 @@ final class Overlay {
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(4), dp(8), dp(4), dp(8));
         t.setBackground(Ui.ripple(ctx, 0xFFE8EAED, 0xFFFFFFFF, 14));
-        Ic ic = new Ic(icon); ic.col = 0xFF20262B;
+        Ic ic = new Ic(icon); ic.col = 0xFF0B1628;
         t.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
         TextView tv = new TextView(ctx);
-        tv.setText(label); tv.setTextSize(11); tv.setTypeface(Typeface.DEFAULT_BOLD); tv.setTextColor(0xFF20262B); tv.setGravity(Gravity.CENTER);
+        tv.setText(label); tv.setTextSize(11); tv.setTypeface(Typeface.DEFAULT_BOLD); tv.setTextColor(0xFF0B1628); tv.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lpt = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lpt.topMargin = dp(5);
         t.addView(tv, lpt);
@@ -1324,7 +1324,7 @@ final class Overlay {
             e.setSingleLine(true);
             e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | (key.equals("route") ? 0 : android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS) | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             e.setTextSize(11); e.setTextColor(Ui.TXT); e.setHintTextColor(Ui.DIM);
-            e.setBackground(Ui.shape(ctx, 0xFF22262A, Ui.STROKE, 6));
+            e.setBackground(Ui.shape(ctx, 0xFF0B1628, Ui.STROKE, 6));
             e.setPadding(dp(6), dp(3), dp(6), dp(3));
             e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
             e.setTag("pf:" + key);
@@ -1457,8 +1457,8 @@ final class Overlay {
     private TextView chip(String text, boolean on, View.OnClickListener l) {
         TextView t = new TextView(ctx);
         t.setText(text); t.setTextSize(10); t.setTypeface(Typeface.DEFAULT_BOLD); t.setGravity(Gravity.CENTER);
-        t.setTextColor(on ? 0xFF1E2227 : 0xFFD8D4C8);
-        t.setBackground(Ui.ripple(ctx, on ? 0xFFE8EAED : 0xFF2A2D31, 0x44FFFFFF, 8));
+        t.setTextColor(on ? 0xFF081222 : 0xFFD8D4C8);
+        t.setBackground(Ui.ripple(ctx, on ? 0xFFE8EAED : 0xFF0B1628, 0x44FFFFFF, 8));
         t.setPadding(dp(9), 0, dp(9), 0);
         t.setOnClickListener(l);
         return t;
@@ -1494,7 +1494,7 @@ final class Overlay {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(8), dp(5), dp(8), dp(5));
-            row.setBackground(Ui.ripple(ctx, d ? 0xFF22262A : 0xFF2A2D31, 0x44FFFFFF, 8));
+            row.setBackground(Ui.ripple(ctx, d ? 0xFF0B1628 : 0xFF0B1628, 0x44FFFFFF, 8));
             TextView box = new TextView(ctx);
             box.setText(d ? "\u2611" : "\u2610"); box.setTextSize(15); box.setTextColor(d ? Ui.GREEN : 0xFFD8D4C8);
             row.addView(box, new LinearLayout.LayoutParams(dp(24), LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -1529,9 +1529,18 @@ final class Overlay {
             q.leftMargin = dp(5); q.rightMargin = dp(5);
             row.addView(tile(icons[i], names[i], targets[i]), q);
         }
-        homePane.addView(EfbHome.top(ctx), EfbHome.margin(ctx));
-        homePane.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        homePane.addView(EfbHome.tools(ctx), EfbHome.margin(ctx));
+        // o EFB do site, dentro do tablet (tecla HOME)
+        android.webkit.WebView efb = new android.webkit.WebView(ctx);
+        efb.getSettings().setJavaScriptEnabled(true);
+        efb.getSettings().setDomStorageEnabled(true);
+        efb.getSettings().setUseWideViewPort(true);
+        efb.getSettings().setLoadWithOverviewMode(true);
+        efb.setWebViewClient(new android.webkit.WebViewClient());
+        efb.setBackgroundColor(0xFF030A16);
+        efb.loadUrl(BuildConfig.SERVER_URL + "/efb?dep=" + android.net.Uri.encode(Api.field(ctx, "dep"))
+                + "&arr=" + android.net.Uri.encode(Api.field(ctx, "arr"))
+                + "&alt=" + android.net.Uri.encode(Api.field(ctx, "cruise")));
+        homePane.addView(efb, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         homeInfo = new TextView(ctx);
         homeInfo.setTextSize(10); homeInfo.setTextColor(Ui.DIM); homeInfo.setGravity(Gravity.CENTER); homeInfo.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams hi = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
