@@ -37,6 +37,9 @@ function ir(id){for(const s of document.querySelectorAll('section'))s.classList.
  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.a===id)}
 for(const [id,i,n] of abas){const b=el('button',n);b.dataset.a=id;b.prepend(el('b',i));document.querySelector('nav').append(b)}
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>ir(b.dataset.a);ir('inicio');
+const perguntar=titulo=>new Promise(ok=>{const f=el('div',''),c=el('div',titulo),i=el('input',''),s=el('button','OK'),n=el('button','Cancelar');
+ f.style.cssText='position:fixed;inset:0;background:#000a;z-index:2000;padding:60px 20px';c.className='c';c.append(i,s,n);f.append(c);document.body.append(f);i.focus();
+ const fim=v=>{f.remove();ok(v)};s.onclick=()=>fim(i.value);n.onclick=()=>fim(null);i.onkeydown=e=>{if(e.key==='Enter')fim(i.value)}});
 let plano=null,mapa,linha,trafego;const ler=k=>{try{return localStorage[k]||''}catch(e){return''}},gravar=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 async function clima(k){if(k.length!==4)return;try{const m=await(await fetch('/efb/metar?icao='+k)).json();
  $('temp').textContent=m.temp+' °C';$('vento').textContent='Vento '+m.wdir+'° / '+m.wspd+' kt'}catch(e){$('vento').textContent='Sem METAR para '+k}}
@@ -55,11 +58,11 @@ $('importar').onclick=async()=>{const u=$('user').value.trim();if(!u)return;$('o
 let cinto=false;$('cinto').onclick=()=>{cinto=!cinto;$('luz').textContent=cinto?'ON':'OFF';
  try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}};
 let ini=0,rel;$('crono').onclick=()=>{if(rel){clearInterval(rel);rel=0;return}ini=Date.now();rel=setInterval(()=>{const s=Math.floor((Date.now()-ini)/1000);$('res').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)};
-$('calc').onclick=()=>{const c=prompt('Conta, ex.: 450/7');if(!c)return;const m=c.replace(/,/g,'.').match(/^ *([0-9.]+) *([-+*/x]) *([0-9.]+) *$/);
+$('calc').onclick=async()=>{const c=await perguntar('Conta, ex.: 450/7');if(!c)return;const m=c.replace(/,/g,'.').match(/^ *([0-9.]+) *([-+*/x]) *([0-9.]+) *$/);
  if(!m){$('res').textContent='Use número, sinal e número';return}const a=+m[1],b=+m[3];$('res').textContent=+({'+':a+b,'-':a-b,'*':a*b,x:a*b,'/':a/b}[m[2]]).toFixed(2)};
-$('conv').onclick=()=>{const n=parseFloat(prompt('Valor para converter'));if(isNaN(n))return;
+$('conv').onclick=async()=>{const n=parseFloat(await perguntar('Valor para converter'));if(isNaN(n))return;
  $('res').textContent=(n*0.3048).toFixed(0)+' m (de pés) | '+(n*1.852).toFixed(0)+' km/h (de kt) | '+(n*0.4536).toFixed(0)+' kg (de lb)'};
-$('clima').onclick=()=>{const k=(prompt('Aeroporto (ICAO)')||'').toUpperCase();if(k)clima(k)};
+$('clima').onclick=async()=>{const k=(await perguntar('Aeroporto (ICAO)')||'').toUpperCase();if(k)clima(k)};
 $('txt').value=ler('notas');$('txt').oninput=()=>gravar('notas',$('txt').value);
 const bd=new Promise((ok,no)=>{const r=indexedDB.open('efb',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=no});
 const op=async(m,f)=>{const d=await bd;return new Promise((ok,no)=>{const r=f(d.transaction('c',m).objectStore('c'));r.onsuccess=()=>ok(r.result);r.onerror=no})};
@@ -69,7 +72,7 @@ async function buscar(){const k=cod(),l=$('lista');l.textContent='';$('img').rem
  try{for(const c of await(await fetch('/efb/cartas?icao='+k)).json()){const a=el('a',c.nome);a.className='b';a.href=c.link;a.target='_blank';l.append(a)}}catch(e){}
  const a=el('a','Cartas oficiais (AISWEB)');a.className='b';a.target='_blank';a.href='https://aisweb.decea.mil.br/?i=aerodromos&codigo='+k;l.append(a)}
 $('buscar').onclick=buscar;$('add').onclick=()=>{if(cod().length===4)$('arq').click()};
-$('arq').onchange=async()=>{const f=$('arq').files[0];if(f){await op('readwrite',s=>s.put(f,cod()+' '+(prompt('Nome da carta','ILS')||'Carta')));buscar()}};
+$('arq').onchange=async()=>{const f=$('arq').files[0];if(f){const n=await perguntar('Nome da carta, ex.: ILS')||'Carta';await op('readwrite',s=>s.put(f,cod()+' '+n));buscar()}};
 const fases=['Before Start','After Start','Before Taxi','Before Takeoff','After Takeoff'];let feitos={};try{feitos=JSON.parse(ler('check')||'{}')}catch(e){}
 for(const f of fases){const b=el('button',''),pinta=()=>b.textContent=(feitos[f]?'✅ ':'○ ')+f;pinta();b.style.cssText='display:block;width:100%;margin:3px 0;text-align:left';
  b.onclick=()=>{feitos[f]=!feitos[f];pinta();gravar('check',JSON.stringify(feitos))};$('check').append(b)}
@@ -91,6 +94,9 @@ if(reg.length>3){const l=el('img','');l.style.cssText='height:56px;border-radius
 if(reg.length>3)fetch('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(reg)).then(r=>r.json()).then(j=>{const f=j.photos&&j.photos[0],c=$('aviao');c.textContent='';
  if(!f){c.textContent='Sem foto para '+reg;return}const a=el('a',''),i=el('img','');a.href=f.link;a.target='_blank';i.src=f.thumbnail_large.src;i.style.cssText='width:100%;border-radius:10px';a.append(i);
  c.append(el('b',reg),a,el('small','© '+f.photographer+' / Planespotters.net'))}).catch(()=>{$('aviao').textContent='Não consegui buscar a foto.'});
+const campo=e=>e.target.matches&&e.target.matches('input:not([type=file]),textarea');
+if(window.Tablet&&window.Tablet.teclado){let t;document.addEventListener('focusin',e=>{if(campo(e)){clearTimeout(t);window.Tablet.teclado(true)}});
+ document.addEventListener('focusout',e=>{if(campo(e))t=setTimeout(()=>window.Tablet.teclado(false),300)})}
 $('user').value=ler('sb');try{if(ler('ofp'))mostrar(JSON.parse(ler('ofp')))}catch(e){}
 if(q.get('arr')||q.get('dep'))rota(q.get('dep'),q.get('arr'),+q.get('alt')||0);
 </script></body></html>`;
