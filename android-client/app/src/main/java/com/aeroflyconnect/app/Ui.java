@@ -21,8 +21,8 @@ final class Ui {
     private Ui() { }
 
     // Palette built around #00414B (the background image's base colour).
-    static final int BG = 0xFF0A1428, CARD = 0xE60B1730, FIELD = 0xF2081022, STROKE = 0x8050E6FF;
-    static final int CYAN = 0xFF50E6FF, AMBER = 0xFFFFB020, RED = 0xFFE5584D, GREEN = 0xFF5CE0A0;
+    static final int BG = 0xFF0A1428, CARD = 0xE60B1730, FIELD = 0xF2081022, STROKE = 0x6622D3C5;
+    static final int CYAN = 0xFF22D3C5, AMBER = 0xFFFFB020, RED = 0xFFE5584D, GREEN = 0xFF5CE0A0;
     static final int TXT = 0xFFEAF8FF, DIM = 0xFF9FB3D1, ON_ACCENT = 0xFF04101F;
     static final int PRIMARY = 0, SECONDARY = 1, DANGER = 2;
 
@@ -41,6 +41,14 @@ final class Ui {
     static RippleDrawable ripple(Context c, int fill, int stroke, float radiusDp) {
         return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF),
                 shape(c, fill, stroke, radiusDp), shape(c, 0xFFFFFFFF, 0, radiusDp));
+    }
+
+    /** Degradê vertical com borda, para cartões e botões no novo visual. */
+    static GradientDrawable grad(Context c, int top, int bottom, int stroke, float radiusDp) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        g.setCornerRadius(dp(c, radiusDp));
+        if (stroke != 0) g.setStroke(dp(c, 1.5f), stroke);
+        return g;
     }
 
     /** Full-width layout params with a top margin in dp. */
@@ -70,7 +78,7 @@ final class Ui {
         l.setOrientation(LinearLayout.VERTICAL);
         int p = dp(c, 16);
         l.setPadding(p, p, p, p);
-        l.setBackground(shape(c, CARD, STROKE, 16));
+        l.setBackground(grad(c, 0xF2081626, 0xF2040C18, STROKE, 22));
         return l;
     }
 
@@ -87,10 +95,13 @@ final class Ui {
     }
 
     static void kind(Context c, Button b, int kind) {
-        // vidro azul com borda ciano, como o painel do radar no site
-        if (kind == PRIMARY) { b.setBackground(ripple(c, 0xF2123A5C, CYAN, 14)); b.setTextColor(CYAN); }
-        else if (kind == DANGER) { b.setBackground(ripple(c, 0xF23A1420, RED, 14)); b.setTextColor(0xFFFFFFFF); }
-        else { b.setBackground(ripple(c, FIELD, STROKE, 14)); b.setTextColor(TXT); }
+        if (kind == PRIMARY) {
+            b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44FFFFFF),
+                    grad(c, 0xFF17B5A8, 0xFF0B6B70, 0xFF2FE0D0, 16), null));
+            b.setTextColor(0xFFFFFFFF);
+        }
+        else if (kind == DANGER) { b.setBackground(ripple(c, 0xF23A1420, RED, 16)); b.setTextColor(0xFFFFFFFF); }
+        else { b.setBackground(ripple(c, 0xF2061434, STROKE, 16)); b.setTextColor(TXT); }
     }
 
     static Button button(Context c, String text, int kind) {
@@ -99,15 +110,15 @@ final class Ui {
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setMinHeight(dp(c, 48));
-        b.setMinimumHeight(dp(c, 48));
+        b.setMinHeight(dp(c, 54));
+        b.setMinimumHeight(dp(c, 54));
         b.setStateListAnimator(null);   // no raised-button shadow
         kind(c, b, kind);
         return b;
     }
 
     static void field(Context c, EditText e) {
-        e.setBackground(shape(c, FIELD, STROKE, 10));
+        e.setBackground(shape(c, 0xF2040D24, STROKE, 14));
         e.setPadding(dp(c, 12), dp(c, 10), dp(c, 12), dp(c, 10));
         e.setTextSize(15);
         e.setTextColor(new ColorStateList(
@@ -236,7 +247,7 @@ final class Ui {
 
     /** Rounded pill with a stroke, used for status chips. */
     static void pill(Context c, TextView t) {
-        t.setBackground(shape(c, 0x66012C33, STROKE, 24));
+        t.setBackground(shape(c, 0xCC061434, STROKE, 24));
         t.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
         t.setGravity(android.view.Gravity.CENTER);
     }
@@ -261,7 +272,7 @@ final class Ui {
         root.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackground(shape(c, 0xF2012026, 0, 0));
+        bar.setBackground(grad(c, 0xFA0A1C42, 0xFF040B1E, 0x66207CF0, 24));
         bar.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 8));
         int[] icons = {ICON_HOME, ICON_PLANE, ICON_CAL, ICON_PERSON, ICON_GEAR};
         for (int i = 0; i < 5; i++) {
@@ -270,7 +281,7 @@ final class Ui {
             it.setGravity(android.view.Gravity.CENTER);
             it.setPadding(0, dp(c, 6), 0, dp(c, 6));
             boolean on = i == tab;
-            if (on) it.setBackground(shape(c, 0x334FE3D0, 0, 18));
+            if (on) it.setBackground(grad(c, 0x66105AB8, 0x33082A66, CYAN, 18));
             else it.setBackground(ripple(c, 0x00000000, 0, 18));
             IconView ic = new IconView(c, icons[i], on ? CYAN : DIM);
             it.addView(ic, new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)));

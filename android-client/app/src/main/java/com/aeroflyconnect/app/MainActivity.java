@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
                     @Override public void run() {
                         TextView u = menuUpd;
                         if (u != null) {
-                            boolean old = newer(fl, BuildConfig.VERSION_NAME);
+                            boolean old = false; // o aviso apontava para o app do autor original
                             u.setVisibility(old ? View.VISIBLE : View.GONE);
                             if (old) u.setText(Api.t(MainActivity.this, "Update available: v" + fl + " (tap to download)", "Atualização disponível: v" + fl + " (toque para baixar)"));
                         }
@@ -1294,6 +1294,7 @@ public class MainActivity extends Activity {
         EditText sid = addField(r3, Api.t(this, "SID (e.g. AMVU5A)", "SID (ex. AMVU5A)"), Api.field(this, "sid"), true, false);
         EditText star = addField(r3, Api.t(this, "STAR (e.g. DOTK1A)", "STAR (ex. DOTK1A)"), Api.field(this, "star"), true, false);
         extra = new EditText[]{dep, arr, deprwy, arrrwy, model, livery, cruise, route, sid, star};   // same order as EXTRA_KEYS
+        FlightCard.add(this, card, livery, arr);
 
         android.text.TextWatcher tw = new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence a, int b, int c, int d) { }
