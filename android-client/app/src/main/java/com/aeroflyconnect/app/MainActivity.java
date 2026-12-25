@@ -179,11 +179,29 @@ public class MainActivity extends Activity {
     /** Home grid card: tinted icon tile, chevron, title, description. */
     private LinearLayout gridCard(int icon, int tint, String title, String sub, View.OnClickListener click) {
         LinearLayout c = Ui.card(this);
-        c.setBackground(Ui.ripple(this, Ui.CARD, Ui.STROKE, 20));
+        // degradê na cor do cartão, borda fina e cantos bem arredondados
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{mix(tint, 0.24f), mix(tint, 0.07f), 0xFF0A1630});
+        bg.setCornerRadius(Ui.dp(this, 26));
+        bg.setStroke(Ui.dp(this, 1), (tint & 0x00FFFFFF) | 0x66000000);
+        c.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf((tint & 0x00FFFFFF) | 0x55000000), bg, null));
+        c.setClipToOutline(true);
+        c.setElevation(Ui.dp(this, 6));
+        c.setPadding(Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
         c.setOnClickListener(click);
         c.setOrientation(LinearLayout.HORIZONTAL);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.addView(Ui.iconTile(this, icon, tint, 50));
+        android.widget.FrameLayout halo = new android.widget.FrameLayout(this);
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setColor((tint & 0x00FFFFFF) | 0x2E000000);
+        circle.setStroke(Ui.dp(this, 2), tint);
+        halo.setBackground(circle);
+        halo.addView(Ui.icon(this, icon, tint, 26), new android.widget.FrameLayout.LayoutParams(
+                Ui.dp(this, 26), Ui.dp(this, 26), Gravity.CENTER));
+        c.addView(halo, new LinearLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 54)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(pad / 2, 0, pad / 2, 0);
@@ -194,6 +212,16 @@ public class MainActivity extends Activity {
         c.addView(Ui.icon(this, Ui.ICON_CHEVRON, tint, 18));
         c.setTag(t);
         return c;
+    }
+
+    /** Mistura a cor do cartão com o azul do fundo. */
+    private static int mix(int color, float amount) {
+        int base = 0x0A1630, out = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int a = (color >> shift) & 0xFF, b = (base >> shift) & 0xFF;
+            out |= Math.round(b + (a - b) * amount) << shift;
+        }
+        return out;
     }
 
     /** Cartão de contagem da tela inicial; devolve o texto do número. */
