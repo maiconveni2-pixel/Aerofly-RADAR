@@ -1519,6 +1519,7 @@ final class Overlay {
 
     private android.webkit.WebView efbWeb;
     private String efbUrl = "";
+    private boolean efbFalhou;
 
     /** Recarrega o EFB quando os dados do voo (rota, matrícula) mudam. */
     private void loadEfb() {
@@ -1548,7 +1549,13 @@ final class Overlay {
         efb.getSettings().setDomStorageEnabled(true);
         efb.getSettings().setUseWideViewPort(true);
         efb.getSettings().setLoadWithOverviewMode(true);
-        efb.setWebViewClient(new android.webkit.WebViewClient());
+        efb.setWebViewClient(new android.webkit.WebViewClient() {
+            // sem internet o menu lateral não carrega: devolve as teclas de cima
+            @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest req,
+                    android.webkit.WebResourceError err) {
+                if (req.isForMainFrame()) { efbFalhou = true; efbUrl = ""; keyRow.setVisibility(View.VISIBLE); }
+            }
+        });
         efb.setBackgroundColor(0xFF030A16);
         efbWeb = efb;
         // o menu lateral do EFB controla as teclas do tablet
@@ -1946,7 +1953,6 @@ final class Overlay {
             if (homePane != null) homePane.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
             if (page == 0) loadEfb();
             // no EFB as teclas ficam no menu lateral; nas outras abas voltam para cima
-            if (keys[0] != null) ((View) keys[0].getParent()).setVisibility(page == 0 ? View.GONE : View.VISIBLE);
             if (checkPane != null) { checkPane.setVisibility(page == 4 ? View.VISIBLE : View.GONE); if (page == 4) renderCheck(); }
         } else {
             radioPane.setVisibility(flightTab ? View.GONE : View.VISIBLE);
@@ -1956,7 +1962,7 @@ final class Overlay {
         arrangeRadio();
         fitPages();
         bHome.setVisibility(View.GONE);
-        keyRow.setVisibility(big ? View.VISIBLE : View.GONE);
+        keyRow.setVisibility(big && (page != 0 || efbFalhou) ? View.VISIBLE : View.GONE); // no EFB só o menu lateral
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);
         if (big) { styleKeys(); updateClock(); if (expanded) retint(panel, true); }
         bHide.setVisibility(big ? View.GONE : View.VISIBLE);
