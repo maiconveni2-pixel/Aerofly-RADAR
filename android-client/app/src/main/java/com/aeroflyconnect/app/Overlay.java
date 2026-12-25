@@ -1163,7 +1163,7 @@ final class Overlay {
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
-    private static int neutral(int c) {
+    private static int neutral(int c) { if (true) return c;
         int a = c >>> 24, r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
         if (Math.max(r, Math.max(g, b)) > 0x70) return c;   // accents stay as they are
         int gr = Math.round(0.30f * r + 0.59f * g + 0.11f * b);
@@ -1218,7 +1218,51 @@ final class Overlay {
     }
 
     /** Tablet pages. */
+    private final java.util.ArrayList<Integer> historico = new java.util.ArrayList<>();
+    private boolean ladoPronto;
+
+    private void voltar() {
+        page = historico.isEmpty() ? 0 : historico.remove(historico.size() - 1);
+        miniView = page == 3;
+        refresh(); updateFlight();
+    }
+
+    /** Troca as teclas de cima por um menu lateral, igual ao do HOME. */
+    private void montarLado() {
+        if (ladoPronto || keyRow == null || !(keyRow.getParent() instanceof LinearLayout)) return;
+        ladoPronto = true;
+        LinearLayout panel = (LinearLayout) keyRow.getParent();
+        LinearLayout corpo = new LinearLayout(ctx);
+        corpo.setOrientation(LinearLayout.VERTICAL);
+        panel.removeView(keyRow);
+        while (panel.getChildCount() > 0) {
+            View v = panel.getChildAt(0);
+            panel.removeViewAt(0);
+            corpo.addView(v);
+        }
+        keyRow.setOrientation(LinearLayout.VERTICAL);
+        keyRow.setGravity(Gravity.CENTER_HORIZONTAL);
+        keyRow.setBackground(Ui.shape(ctx, 0xFF07101F, 0x55315F99, 12));
+        for (int i = 0; i < keyRow.getChildCount(); i++) {
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
+            p.setMargins(dp(3), dp(3), dp(3), dp(3));
+            keyRow.getChildAt(i).setLayoutParams(p);
+        }
+        TextView back = new TextView(ctx);
+        back.setText("← Voltar"); back.setTextSize(9); back.setTextColor(0xFFEAF2FF); back.setGravity(Gravity.CENTER);
+        back.setBackground(Ui.ripple(ctx, 0xFF0E3A75, 0x44FFFFFF, 10));
+        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { voltar(); } });
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
+        bp.setMargins(dp(3), dp(3), dp(3), dp(3));
+        keyRow.addView(back, 0, bp);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.addView(keyRow, new LinearLayout.LayoutParams(dp(62), LinearLayout.LayoutParams.MATCH_PARENT));
+        panel.addView(corpo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+    }
+
     private void openPage(int n) {
+        if (n != page) historico.add(page);
+        if (historico.size() > 20) historico.remove(0);
         { page = n; if (n == 2) miniView = false; if (n == 3) miniView = true; }
         if (n == 4) Checklist.sel = -1;
         refresh(); updateFlight();
@@ -1527,6 +1571,7 @@ final class Overlay {
         String url = BuildConfig.SERVER_URL + "/efb?tablet=1";
         for (String k : new String[]{ "dep", "arr", "cruise", "livery" })
             url += "&" + k + "=" + android.net.Uri.encode(Api.field(ctx, k));
+        url += "&callsign=" + android.net.Uri.encode(Api.callsign(ctx));
         if (!url.equals(efbUrl)) { efbUrl = url; efbWeb.loadUrl(url); }
     }
 
@@ -1577,7 +1622,7 @@ final class Overlay {
         // o menu lateral do EFB controla as teclas do tablet
         efb.addJavascriptInterface(new Object() {
             @android.webkit.JavascriptInterface public void ir(final int n) {
-                h.post(new Runnable() { @Override public void run() { if (n < 0) powerOff(); else openPage(n); } });
+                h.post(new Runnable() { @Override public void run() { if (n == -2) voltar(); else if (n < 0) powerOff(); else openPage(n); } });
             }
             // abre o teclado do celular quando um campo do EFB é tocado
             @android.webkit.JavascriptInterface public void teclado(final boolean abrir) {
@@ -1982,7 +2027,8 @@ final class Overlay {
         arrangeRadio();
         fitPages();
         bHome.setVisibility(View.GONE);
-        keyRow.setVisibility(big && (page != 0 || efbFalhou) ? View.VISIBLE : View.GONE); // no EFB só o menu lateral
+        if (big) montarLado();
+        keyRow.setVisibility(big && (page != 0 || efbFalhou) ? View.VISIBLE : View.GONE); // no EFB o menu é o da página
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);
         if (big) { styleKeys(); updateClock(); if (expanded) retint(panel, true); }
         bHide.setVisibility(big ? View.GONE : View.VISIBLE);
