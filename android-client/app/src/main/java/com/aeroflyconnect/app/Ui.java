@@ -62,13 +62,7 @@ final class Ui {
     /** Wraps a screen in the cockpit background image (cropped to fill) with a light dim for readability. */
     static View withBackground(Context c, View content, int imageRes) {
         FrameLayout f = new FrameLayout(c);
-        ImageView iv = new ImageView(c);
-        iv.setImageResource(imageRes);
-        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        f.addView(iv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        View dim = new View(c);
-        dim.setBackgroundColor(0x55060C1C);
-        f.addView(dim, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        f.setBackgroundColor(0xFF050D1C); // fundo liso em todas as telas
         f.addView(content, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         return f;
     }
@@ -76,9 +70,9 @@ final class Ui {
     static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(c, 16);
+        int p = dp(c, 12);
         l.setPadding(p, p, p, p);
-        l.setBackground(grad(c, 0xF2081626, 0xF2040C18, STROKE, 22));
+        l.setBackground(shape(c, 0xFF0A1830, 0x331E6F8C, 14));
         return l;
     }
 
@@ -97,11 +91,11 @@ final class Ui {
     static void kind(Context c, Button b, int kind) {
         if (kind == PRIMARY) {
             b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44FFFFFF),
-                    grad(c, 0xFF17B5A8, 0xFF0B6B70, 0xFF2FE0D0, 16), null));
+                    grad(c, 0xFF14B8AA, 0xFF0F9C92, 0, 10), null));
             b.setTextColor(0xFFFFFFFF);
         }
         else if (kind == DANGER) { b.setBackground(ripple(c, 0xF23A1420, RED, 16)); b.setTextColor(0xFFFFFFFF); }
-        else { b.setBackground(ripple(c, 0xF2061434, STROKE, 16)); b.setTextColor(TXT); }
+        else { b.setBackground(ripple(c, 0xFF0A1830, 0x551E6F8C, 10)); b.setTextColor(TXT); }
     }
 
     static Button button(Context c, String text, int kind) {
@@ -118,7 +112,7 @@ final class Ui {
     }
 
     static void field(Context c, EditText e) {
-        e.setBackground(shape(c, 0xF2040D24, STROKE, 14));
+        e.setBackground(shape(c, 0xFF08142A, 0x441E6F8C, 10));
         e.setPadding(dp(c, 12), dp(c, 10), dp(c, 12), dp(c, 10));
         e.setTextSize(15);
         e.setTextColor(new ColorStateList(
@@ -272,7 +266,7 @@ final class Ui {
         root.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackground(grad(c, 0xFA0A1C42, 0xFF040B1E, 0x66207CF0, 24));
+        bar.setBackground(shape(c, 0xFF07132A, 0, 0));
         bar.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 8));
         int[] icons = {ICON_HOME, ICON_PLANE, ICON_CAL, ICON_PERSON, ICON_GEAR};
         for (int i = 0; i < 5; i++) {
@@ -281,7 +275,7 @@ final class Ui {
             it.setGravity(android.view.Gravity.CENTER);
             it.setPadding(0, dp(c, 6), 0, dp(c, 6));
             boolean on = i == tab;
-            if (on) it.setBackground(grad(c, 0x66105AB8, 0x33082A66, CYAN, 18));
+            if (on) it.setBackground(shape(c, 0, 0, 0));
             else it.setBackground(ripple(c, 0x00000000, 0, 18));
             IconView ic = new IconView(c, icons[i], on ? CYAN : DIM);
             it.addView(ic, new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)));

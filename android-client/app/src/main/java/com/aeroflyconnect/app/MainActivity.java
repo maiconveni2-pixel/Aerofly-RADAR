@@ -181,20 +181,27 @@ public class MainActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.setBackground(Ui.ripple(this, Ui.CARD, Ui.STROKE, 20));
         c.setOnClickListener(click);
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(Ui.iconTile(this, icon, tint, 44));
-        View sp = new View(this);
-        top.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        top.addView(Ui.icon(this, Ui.ICON_CHEVRON, Ui.DIM, 16));
-        c.addView(top);
-        TextView t = text(title, 18, true);
-        t.setPadding(0, pad / 2, 0, 0);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.addView(Ui.iconTile(this, icon, tint, 40));
+        TextView t = text(title, 15, true);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, pad / 3, 0, 0);
         c.addView(t);
-        TextView d = dim(sub, 12);
-        d.setPadding(0, pad / 8, 0, 0);
+        TextView d = dim(sub, 11);
+        d.setGravity(Gravity.CENTER);
         c.addView(d);
         return c;
+    }
+
+    /** Cartão de contagem da tela inicial; devolve o texto do número. */
+    private TextView statCard(LinearLayout card, String label, String unit) {
+        card.addView(dim(label, 12));
+        TextView n = text("-", 26, true);
+        card.addView(n);
+        TextView u = dim(unit, 11);
+        u.setTextColor(Ui.CYAN);
+        card.addView(u);
+        return n;
     }
 
     /** Two cards side by side. */
@@ -223,12 +230,9 @@ public class MainActivity extends Activity {
         android.text.SpannableString ts = new android.text.SpannableString("AEROFLY RADAR");
         ts.setSpan(new android.text.style.ForegroundColorSpan(Ui.CYAN), 8, 13, 0);
         title.setText(ts);
-        title.setGravity(Gravity.CENTER);
+        title.setTextSize(22);
         title.setLetterSpacing(0.04f);
-        root.addView(title);
-        TextView subt = dim(Api.t(this, "Live Multiplayer & Virtual ATC Network", "Multiplayer ao vivo e rede ATC virtual"), 14);
-        subt.setGravity(Gravity.CENTER);
-        root.addView(subt);
+        root.addView(title, Ui.lp(this, 0));
 
         root.addView(HomeBar.create(this), Ui.lp(this, 14));
 
@@ -271,6 +275,11 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(MainActivity.this, ControllerActivity.class).putExtra("page", "events")); } });
         menuEvTitle = (TextView) ((LinearLayout) cEv).getChildAt(1);
         menuEvBase = menuEvTitle.getText().toString();
+        LinearLayout cp = Ui.card(this);
+        statPilots = statCard(cp, Api.t(this, "Pilots online", "Pilotos online"), Api.t(this, "connected", "conectados"));
+        LinearLayout ca = Ui.card(this);
+        statAtc = statCard(ca, Api.t(this, "Active ATC", "ATC ativo"), Api.t(this, "positions", "posições"));
+        gridRow(root, cp, ca);
         TextView quick = text(Api.t(this, "Quick access", "Acesso rápido"), 15, true);
         root.addView(quick, Ui.lp(this, 18));
         gridRow(root, cPilot, cCtl);
@@ -282,12 +291,13 @@ public class MainActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         sv.addView(root);
-        setContentView(nav(Ui.withBackground(this, sv, R.drawable.bg_start), 0));
+        sv.setBackgroundColor(0xFF050D1C);
+        setContentView(nav(sv, 0));
         startMenuTick();
     }
 
     // ---------- Start screen: online count + crash timeout ----------
-    private TextView menuOnline, menuCrash, menuUpd, menuEvTitle;
+    private TextView menuOnline, menuCrash, menuUpd, menuEvTitle, statPilots, statAtc;
     private String menuEvBase = "";
     private Runnable menuTick;
     private int menuTicks;
@@ -371,7 +381,7 @@ public class MainActivity extends Activity {
                                 + "  \u2022  " + ftw + Api.t(MainActivity.this, " ATC Active", " ATC Ativo"));
                         v.setTextColor(Ui.CYAN);
                         v.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-                        v.setVisibility(View.VISIBLE);
+                        if (statPilots != null) { statPilots.setText(String.valueOf(fn)); statAtc.setText(String.valueOf(ftw)); }
                     }
                 });
             }
