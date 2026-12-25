@@ -1038,6 +1038,7 @@ final class Overlay {
         }
         final boolean first = !tabletOn;
         tabletOn = true;
+        if (first) { page = 0; h.post(new Runnable() { @Override public void run() { refresh(); } }); } // abre no EFB
         panel.setPadding(dp(21), dp(5), dp(21), dp(14));
         panel.setBackground(new Bezel());
         panel.setCameraDistance(9000f * ctx.getResources().getDisplayMetrics().density);
@@ -1127,7 +1128,7 @@ final class Overlay {
         else if (p.contains("tb_x")) { lp.x = p.getInt("tb_x", 0); lp.y = p.getInt("tb_y", 0); }
         else bigCenter = true;
     }
-    private int tabletH(DisplayMetrics dm) { return Math.min(dp(360), dm.heightPixels - dp(16)); }
+    private int tabletH(DisplayMetrics dm) { return Math.min(dm.widthPixels < dm.heightPixels ? dp(620) : dp(360), dm.heightPixels - dp(16)); } // mais alto em retrato
     private int tabletW(DisplayMetrics dm) { return Math.min(Math.min(dp(620), dm.widthPixels - dp(16)), Math.round(tabletH(dm) * 1.75f)); }
 
 
