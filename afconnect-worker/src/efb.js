@@ -80,7 +80,7 @@ function pesar(){const v=['p1','p2','p3','p4'].map(i=>+$(i).value||0);['p1','p2'
  const t=v[0]+v[1]+v[2];$('peso').textContent=t?t.toLocaleString('pt-BR')+' kg'+(v[3]?(t>v[3]?' ⚠ acima do máximo':' ✓ dentro do máximo'):''):'-'}
 for(const i of ['p1','p2','p3','p4']){$(i).value=ler(i);$(i).oninput=pesar}pesar();
 op('readonly',s=>s.getAllKeys()).then(async k=>{if(k.length)$('mini').src=URL.createObjectURL(await op('readonly',s=>s.get(k[k.length-1])))}).catch(()=>{});
-if(window.Tablet){for(const [n,i,t] of [[1,'◉','Rádio ATC'],[2,'✈','Voo'],[3,'◰','Mapa'],[4,'☑','Lista'],[-1,'✕','Fechar']]){
+if(window.Tablet){for(const [n,i,t] of [[-2,'←','Voltar'],[1,'◉','Rádio ATC'],[2,'✈','Voo'],[3,'◰','Mapa'],[4,'☑','Lista'],[-1,'✕','Fechar']]){
  const b=el('button',t);b.prepend(el('b',i));b.onclick=()=>window.Tablet.ir(n);document.querySelector('nav').append(b)}}
 if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setView([-15,-50],3);
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(mapa);
@@ -90,7 +90,7 @@ if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setV
 const reg=(q.get('livery')||'').trim().toUpperCase();
 if(reg.length>3){const l=el('img','');l.style.cssText='height:56px;border-radius:10px;margin:4px 0;display:block';l.onerror=()=>{l.remove();c2.remove()};
  const c2=el('a','Logos provided by Logo.dev');c2.href='https://logo.dev';c2.target='_blank';c2.style.cssText='display:block;font-size:11px;color:#8ea0bd';
- l.src='/efb/logo?reg='+encodeURIComponent(reg);$('aviao').before(l,c2)}
+ l.src='/efb/logo?reg='+encodeURIComponent(reg)+'&cs='+encodeURIComponent(q.get('callsign')||'');$('aviao').before(l,c2)}
 if(reg.length>3)fetch('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(reg)).then(r=>r.json()).then(j=>{const f=j.photos&&j.photos[0],c=$('aviao');c.textContent='';
  if(!f){c.textContent='Sem foto para '+reg;return}const a=el('a',''),i=el('img','');a.href=f.link;a.target='_blank';i.src=f.thumbnail_large.src;i.style.cssText='width:100%;border-radius:10px';a.append(i);
  c.append(el('b',reg),a,el('small','© '+f.photographer+' / Planespotters.net'))}).catch(()=>{$('aviao').textContent='Não consegui buscar a foto.'});
@@ -100,6 +100,13 @@ if(window.Tablet&&window.Tablet.teclado){let t;document.addEventListener('focusi
 $('user').value=ler('sb');try{if(ler('ofp'))mostrar(JSON.parse(ler('ofp')))}catch(e){}
 if(q.get('arr')||q.get('dep'))rota(q.get('dep'),q.get('arr'),+q.get('alt')||0);
 </script></body></html>`;
+
+const DOMINIOS = Object.fromEntries(("TAM:latamairlines.com LAN:latamairlines.com LA:latamairlines.com JJ:latamairlines.com " +
+  "AZU:voeazul.com.br AD:voeazul.com.br GLO:voegol.com.br G3:voegol.com.br PTB:voepass.com.br AAL:aa.com DAL:delta.com " +
+  "UAL:united.com AFR:airfrance.com KLM:klm.com DLH:lufthansa.com BAW:britishairways.com TAP:flytap.com IBE:iberia.com " +
+  "UAE:emirates.com QTR:qatarairways.com QFA:qantas.com ARG:aerolineas.com.ar AVA:avianca.com CMP:copaair.com " +
+  "SWA:southwest.com JBU:jetblue.com ACA:aircanada.com SWR:swiss.com THY:turkishairlines.com RYR:ryanair.com " +
+  "EZY:easyjet.com AMX:aeromexico.com SKU:skyairline.com").split(" ").map((x) => x.split(":")));
 
 const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { "content-type": "application/json" } });
 
@@ -138,14 +145,20 @@ export default async function efb(url, env) {
       const r = await fetch("https://aviationweather.gov/api/data/metar?format=json&ids=" + id);
       return json((await r.json())[0] || null, r.ok ? 200 : 502);
     }
-    // logo da companhia: matrícula -> operador (adsbdb) -> imagem (Logo.dev)
+    // logo da companhia: primeiro pelo indicativo, depois pela matrícula
     if (url.pathname === "/efb/logo") {
+      if (!env.LOGO_TOKEN) return new Response("Falta LOGO_TOKEN", { status: 404 });
       const reg = (url.searchParams.get("reg") || "").toUpperCase();
-      if (!env.LOGO_TOKEN || !/^[A-Z0-9-]{4,10}$/.test(reg)) return new Response("", { status: 404 });
-      const r = await fetch("https://api.adsbdb.com/v0/aircraft/" + reg);
-      const dono = r.ok && (await r.json()).response?.aircraft?.registered_owner;
-      if (!dono) return new Response("", { status: 404 });
-      return Response.redirect("https://img.logo.dev/name/" + encodeURIComponent(dono) +
+      const cs = (url.searchParams.get("cs") || "").toUpperCase();
+      let dominio = DOMINIOS[cs.slice(0, 3)] || DOMINIOS[cs.slice(0, 2)], nome;
+      if (!dominio && /^[A-Z0-9-]{4,10}$/.test(reg)) {
+        const r = await fetch("https://api.adsbdb.com/v0/aircraft/" + reg);
+        const av = r.ok ? (await r.json()).response?.aircraft : null;
+        dominio = DOMINIOS[av?.registered_owner_operator_flag_code];
+        nome = av?.registered_owner;
+      }
+      if (!dominio && !nome) return new Response("Companhia não encontrada", { status: 404 });
+      return Response.redirect("https://img.logo.dev/" + (dominio || "name/" + encodeURIComponent(nome)) +
         "?size=128&format=png&fallback=404&token=" + env.LOGO_TOKEN, 302);
     }
     if (url.pathname === "/efb/cartas") return await cartas((url.searchParams.get("icao") || "").toUpperCase(), env);

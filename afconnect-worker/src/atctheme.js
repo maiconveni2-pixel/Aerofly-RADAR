@@ -13,7 +13,7 @@ function pintar(){for(const s of document.querySelectorAll('.strip')){const cs=s
  let b=s.querySelector('.airlogo');if(b&&b.dataset.k===chave)continue;
  if(!b){b=document.createElement('div');b.className='airlogo';s.append(b)}
  b.dataset.k=chave;b.textContent=nome.slice(0,3);
- if(reg&&!falhou.has(reg)){const i=document.createElement('img');i.alt='';i.onerror=()=>{falhou.add(reg);i.remove()};i.src='/efb/logo?reg='+encodeURIComponent(reg);b.append(i)}}}
+ if(!falhou.has(chave)){const i=document.createElement('img');i.alt='';i.onerror=()=>{falhou.add(chave);i.remove()};i.src='/efb/logo?cs='+encodeURIComponent(nome)+'&reg='+encodeURIComponent(reg);b.append(i)}}}
 async function ler(){try{const r=await fetch('/api/traffic?lat=0&lon=0&radius_miles=25000',{headers:{'X-API-Key':'atc-logos'}});
  for(const a of (await r.json()).aircraft||[]){const reg=String(a.airplane_livery||a.livery||'').trim().toUpperCase();
   if(a.callsign&&/^[A-Z0-9-]{4,10}$/.test(reg)&&reg!=='TOWER')regs[String(a.callsign).toUpperCase()]=reg}}catch(e){}pintar();setTimeout(ler,5000)}
