@@ -55,7 +55,7 @@ jobs:
         run: gradle --no-daemon assembleRelease
 
       - name: Name the APK
-        run: cp android-client/app/build/outputs/apk/release/app-release.apk AFConnect.apk
+        run: cp android-client/app/build/outputs/apk/release/app-release.apk AeroflyRadar.apk
 
       # The rolling release's "Source code" download follows its tag, so move the tag to this commit.
       - name: Point the release tag at this commit
@@ -69,11 +69,11 @@ jobs:
         run: |
           NOTES="Build ${{ github.run_number }} from commit ${GITHUB_SHA::7}"
           if gh release view android-latest >/dev/null 2>&1; then
-            gh release upload android-latest AFConnect.apk --clobber
+            gh release upload android-latest AeroflyRadar.apk --clobber
             gh release delete-asset android-latest abflug-revival.apk --yes || true   # old name
             gh release edit android-latest --notes "$NOTES"
           else
-            gh release create android-latest AFConnect.apk --title "Latest Android build" --notes "$NOTES"
+            gh release create android-latest AeroflyRadar.apk --title "Latest Android build" --notes "$NOTES"
           fi
           echo "### Download" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${{ github.repository }}/releases/download/android-latest/AFConnect.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/download/android-latest/AeroflyRadar.apk" >> "$GITHUB_STEP_SUMMARY"
