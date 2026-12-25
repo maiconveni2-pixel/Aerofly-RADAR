@@ -1517,6 +1517,18 @@ final class Overlay {
     }
     private String checkSig = "";
 
+    private android.webkit.WebView efbWeb;
+    private String efbUrl = "";
+
+    /** Recarrega o EFB quando os dados do voo (rota, matrícula) mudam. */
+    private void loadEfb() {
+        if (efbWeb == null) return;
+        String url = BuildConfig.SERVER_URL + "/efb?tablet=1";
+        for (String k : new String[]{ "dep", "arr", "cruise", "livery" })
+            url += "&" + k + "=" + android.net.Uri.encode(Api.field(ctx, k));
+        if (!url.equals(efbUrl)) { efbUrl = url; efbWeb.loadUrl(url); }
+    }
+
     private void buildHome() {
         homePane = new LinearLayout(ctx);
         homePane.setOrientation(LinearLayout.VERTICAL);
@@ -1538,9 +1550,14 @@ final class Overlay {
         efb.getSettings().setLoadWithOverviewMode(true);
         efb.setWebViewClient(new android.webkit.WebViewClient());
         efb.setBackgroundColor(0xFF030A16);
-        efb.loadUrl(BuildConfig.SERVER_URL + "/efb?dep=" + android.net.Uri.encode(Api.field(ctx, "dep"))
-                + "&arr=" + android.net.Uri.encode(Api.field(ctx, "arr"))
-                + "&alt=" + android.net.Uri.encode(Api.field(ctx, "cruise")));
+        efbWeb = efb;
+        // o menu lateral do EFB controla as teclas do tablet
+        efb.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface public void ir(final int n) {
+                h.post(new Runnable() { @Override public void run() { if (n < 0) powerOff(); else openPage(n); } });
+            }
+        }, "Tablet");
+        loadEfb();
         homePane.addView(efb, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         homeInfo = new TextView(ctx);
         homeInfo.setTextSize(10); homeInfo.setTextColor(Ui.DIM); homeInfo.setGravity(Gravity.CENTER); homeInfo.setTypeface(Typeface.MONOSPACE);
@@ -1927,6 +1944,9 @@ final class Overlay {
             radioPane.setVisibility(page == 1 ? View.VISIBLE : View.GONE);
             flightPane.setVisibility(page == 2 || page == 3 ? View.VISIBLE : View.GONE);
             if (homePane != null) homePane.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+            if (page == 0) loadEfb();
+            // no EFB as teclas ficam no menu lateral; nas outras abas voltam para cima
+            if (keys[0] != null) ((View) keys[0].getParent()).setVisibility(page == 0 ? View.GONE : View.VISIBLE);
             if (checkPane != null) { checkPane.setVisibility(page == 4 ? View.VISIBLE : View.GONE); if (page == 4) renderCheck(); }
         } else {
             radioPane.setVisibility(flightTab ? View.GONE : View.VISIBLE);
