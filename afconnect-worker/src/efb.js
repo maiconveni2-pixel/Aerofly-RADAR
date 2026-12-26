@@ -11,6 +11,12 @@ section{display:none}section.on{display:block}.c{background:#0a1424;border:1px s
 .fix{display:flex;justify-content:space-between;padding:6px 0 6px 12px;border-left:3px solid #2f7bd9}
 input,textarea{font:inherit;width:100%;box-sizing:border-box;background:#08111f;color:inherit;border:1px solid #24406a;border-radius:10px;padding:10px;margin:4px 0}
 #img{width:100%}
+
+/* menu lateral parado; só o conteúdo rola */
+html,body{height:100%;overflow:hidden}body{min-height:0}
+nav{flex:none;height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;gap:4px}
+nav button{flex:none;padding:8px 2px}
+main{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body><nav></nav><main><header>AEROFLY <small>EFB</small></header>
 <section id="inicio"><div class="c rota"><div><b id="de">----</b><small>Partida</small></div><div>✈ - - - - <span id="fl"></span> - - - -</div><div><b id="para">----</b><small>Chegada</small></div></div>
 <div class="g"><div class="c"><h4>CONDIÇÕES NO DESTINO</h4><div class="n" id="temp">-</div><small id="vento">Informe o destino</small></div>
