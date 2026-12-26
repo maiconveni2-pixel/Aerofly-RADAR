@@ -1568,12 +1568,12 @@ final class Overlay {
 
     /** Recarrega o EFB quando os dados do voo (rota, matrícula) mudam. */
     private void loadEfb() {
-        if (efbWeb == null) return;
+        if (efbWeb == null) { if (homePane != null) criarEfb(); return; } // recria se o Android encerrou
         String url = BuildConfig.SERVER_URL + "/efb?tablet=1";
         for (String k : new String[]{ "dep", "arr", "cruise", "livery" })
             url += "&" + k + "=" + android.net.Uri.encode(Api.field(ctx, k));
         url += "&callsign=" + android.net.Uri.encode(Api.callsign(ctx));
-        if (!url.equals(efbUrl)) { efbUrl = url; efbWeb.loadUrl(url); }
+        if (!url.equals(efbUrl)) { efbUrl = url; efbFalhou = false; efbWeb.loadUrl(url); }
     }
 
     private void tecladoEfb(boolean abrir) {
@@ -1592,19 +1592,7 @@ final class Overlay {
         } }, 200);
     }
 
-    private void buildHome() {
-        homePane = new LinearLayout(ctx);
-        homePane.setOrientation(LinearLayout.VERTICAL);
-        homePane.setGravity(Gravity.CENTER);
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        String[] names = { "ATC", Api.t(ctx, "Flight", "Voo"), Api.t(ctx, "Map", "Mapa"), Api.t(ctx, "Checklist", "Checklist") };
-        int[] icons = { 0, 1, 2, 4 }, targets = { 1, 2, 3, 4 };
-        for (int i = 0; i < 4; i++) {
-            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(96), 1f);
-            q.leftMargin = dp(5); q.rightMargin = dp(5);
-            row.addView(tile(icons[i], names[i], targets[i]), q);
-        }
+    private void criarEfb() {
         // o EFB do site, dentro do tablet (tecla HOME)
         android.webkit.WebView efb = new android.webkit.WebView(ctx);
         efb.getSettings().setJavaScriptEnabled(true);
@@ -1615,6 +1603,7 @@ final class Overlay {
             @Override public boolean onRenderProcessGone(android.webkit.WebView v,
                     android.webkit.RenderProcessGoneDetail d) {
                 efbWeb = null; efbUrl = ""; efbFalhou = true;
+                h.postDelayed(new Runnable() { @Override public void run() { if (page == 0) refresh(); } }, 1500);
                 return super.onRenderProcessGone(v, d);
             }
             @Override public void doUpdateVisitedHistory(android.webkit.WebView v, String url, boolean reload) {
@@ -1624,7 +1613,10 @@ final class Overlay {
             // sem internet o menu lateral não carrega: devolve as teclas de cima
             @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest req,
                     android.webkit.WebResourceError err) {
-                if (req.isForMainFrame()) { efbFalhou = true; efbUrl = ""; keyRow.setVisibility(View.VISIBLE); }
+                if (req.isForMainFrame()) {
+                    efbFalhou = true; keyRow.setVisibility(View.VISIBLE);
+                    h.postDelayed(new Runnable() { @Override public void run() { efbUrl = ""; loadEfb(); } }, 6000);
+                }
             }
         });
         efb.setBackgroundColor(0xFF030A16);
@@ -1639,8 +1631,25 @@ final class Overlay {
                 h.post(new Runnable() { @Override public void run() { tecladoEfb(abrir); } });
             }
         }, "Tablet");
+        homePane.addView(efb, 0, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        efbUrl = "";
         loadEfb();
-        homePane.addView(efb, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+    }
+
+    private void buildHome() {
+        homePane = new LinearLayout(ctx);
+        homePane.setOrientation(LinearLayout.VERTICAL);
+        homePane.setGravity(Gravity.CENTER);
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        String[] names = { "ATC", Api.t(ctx, "Flight", "Voo"), Api.t(ctx, "Map", "Mapa"), Api.t(ctx, "Checklist", "Checklist") };
+        int[] icons = { 0, 1, 2, 4 }, targets = { 1, 2, 3, 4 };
+        for (int i = 0; i < 4; i++) {
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(96), 1f);
+            q.leftMargin = dp(5); q.rightMargin = dp(5);
+            row.addView(tile(icons[i], names[i], targets[i]), q);
+        }
+        criarEfb();
         homeInfo = new TextView(ctx);
         homeInfo.setTextSize(10); homeInfo.setTextColor(Ui.DIM); homeInfo.setGravity(Gravity.CENTER); homeInfo.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams hi = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
