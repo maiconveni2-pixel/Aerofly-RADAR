@@ -1067,17 +1067,16 @@ final class Overlay {
         }
     }
 
-    private static final float TILT = 8f;
+    private static final float TILT = 0f;
     private long swayT0;
     private boolean powering;
     private final Runnable swayRun = new Runnable() {
         @Override public void run() {
             if (!tabletOn || panel == null || powering || !expanded) return;
-            double t = (System.currentTimeMillis() - swayT0) / 1000.0;
-            panel.setRotationX(TILT + (float) (0.6 * Math.sin(t * 0.9)));
-            panel.setRotationY((float) (1.0 * Math.sin(t * 0.6 + 1.3)));
-            panel.setTranslationY((float) (dp(2) * Math.sin(t * 0.8)));
-            h.postDelayed(this, 120);   // ~8 updates per second: the motion is tiny, a full 60 fps animation cost sim frame rate
+            // tablet parado e reto: o balanço redesenhava o EFB várias vezes por segundo e piscava
+            panel.setRotationX(0f);
+            panel.setRotationY(0f);
+            panel.setTranslationY(0f);
         }
     };
 
