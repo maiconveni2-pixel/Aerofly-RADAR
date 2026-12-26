@@ -963,27 +963,23 @@ final class Overlay {
             radioPane.addView(freqBox); radioPane.addView(chatRow);
             panel.addView(flightPane);
         } else {
-            radioPane.setOrientation(LinearLayout.HORIZONTAL);
+            // uma coluna, como o HOME: frequência, conversa, mensagem e pedidos ao ATC
+            radioPane.setOrientation(LinearLayout.VERTICAL);
             panel.addView(flightPane);
             if (homePane == null) buildHome();
             if (homePane.getParent() == null) panel.addView(homePane);
             if (checkPane == null) buildCheck();
             if (checkPane.getParent() == null) panel.addView(checkPane);
-            colL.addView(evView);
+            logScroll.setMinimumHeight(dp(230));
+            colL.addView(freqBox);
+            colL.addView(logCard, gap);
+            colL.addView(chatRow, gap);
             colL.addView(menuCard, gap);
-            colR.addView(logCard);
-            colR.addView(freqBox, gap);
-            colR.addView(chatRow, gap);
-            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            l.rightMargin = dp(5);
-            LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.35f);
-            r.leftMargin = dp(5);
+            colL.addView(evView, gap);
             if (scrollL == null) { scrollL = new ScrollView(ctx); scrollR = new ScrollView(ctx); scrollL.setVerticalScrollBarEnabled(false); scrollR.setVerticalScrollBarEnabled(false); }
             for (ScrollView sv : new ScrollView[] { scrollL, scrollR }) sv.removeAllViews();
             scrollL.addView(colL, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            scrollR.addView(colR, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            radioPane.addView(scrollL, l);
-            radioPane.addView(scrollR, r);
+            radioPane.addView(scrollL, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
     }
 
@@ -1128,8 +1124,9 @@ final class Overlay {
         else if (p.contains("tb_x")) { lp.x = p.getInt("tb_x", 0); lp.y = p.getInt("tb_y", 0); }
         else bigCenter = true;
     }
-    private int tabletH(DisplayMetrics dm) { return Math.min(dm.widthPixels < dm.heightPixels ? dp(620) : dp(360), dm.heightPixels - dp(16)); } // mais alto em retrato
-    private int tabletW(DisplayMetrics dm) { return Math.min(Math.min(dp(620), dm.widthPixels - dp(16)), Math.round(tabletH(dm) * 1.75f)); }
+    // sempre em pé (mais alto que largo), mesmo com o jogo deitado
+    private int tabletH(DisplayMetrics dm) { return Math.min(dp(640), dm.heightPixels - dp(16)); }
+    private int tabletW(DisplayMetrics dm) { return Math.min(dm.widthPixels - dp(16), Math.max(dp(270), Math.round(tabletH(dm) * 0.66f))); }
 
 
     /** Graphite bezel with a dark screen and decorative side keys (EFB look). */
@@ -1256,7 +1253,7 @@ final class Overlay {
         bp.setMargins(dp(3), dp(3), dp(3), dp(3));
         keyRow.addView(back, 0, bp);
         panel.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(keyRow, new LinearLayout.LayoutParams(dp(62), LinearLayout.LayoutParams.MATCH_PARENT));
+        panel.addView(keyRow, new LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.MATCH_PARENT));
         panel.addView(corpo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
     }
 
@@ -1532,26 +1529,41 @@ final class Overlay {
         }
         if (follow) { for (int k = 0; k < checkPhases.getChildCount(); k++) if (k == ph + 1) ((TextView) checkPhases.getChildAt(k)).setTextColor(0xFFFFFFFF); }
         checkList.removeAllViews();
+        int feitos = Checklist.doneCount(fam, ph);
+        LinearLayout resumo = new LinearLayout(ctx);
+        resumo.setOrientation(LinearLayout.VERTICAL);
+        resumo.setPadding(dp(12), dp(10), dp(12), dp(10));
+        resumo.setBackground(Ui.shape(ctx, 0xFF0B1628, 0x55315F99, 14));
+        TextView quanto = new TextView(ctx);
+        quanto.setText(feitos + " / " + items.size() + (feitos == items.size() ? "  ✓ completo" : "  itens feitos"));
+        quanto.setTextSize(16); quanto.setTextColor(feitos == items.size() ? Ui.GREEN : Ui.TXT);
+        resumo.addView(quanto);
+        LinearLayout.LayoutParams barra = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
+        barra.topMargin = dp(6);
+        resumo.addView(Ui.bar(ctx, items.isEmpty() ? 0f : feitos / (float) items.size(), Ui.CYAN), barra);
+        LinearLayout.LayoutParams rsm = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rsm.bottomMargin = dp(8);
+        checkList.addView(resumo, rsm);
         for (int k = 0; k < items.size(); k++) {
             final int idx = k;
             final boolean d = Checklist.isDone(fam, ph, k);
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(8), dp(5), dp(8), dp(5));
-            row.setBackground(Ui.ripple(ctx, d ? 0xFF0B1628 : 0xFF0B1628, 0x44FFFFFF, 8));
+            row.setPadding(dp(12), dp(12), dp(12), dp(12));
+            row.setBackground(Ui.ripple(ctx, d ? 0xFF0C2430 : 0xFF0B1628, d ? 0x8822D3C5 : 0x55315F99, 14));
             TextView box = new TextView(ctx);
-            box.setText(d ? "\u2611" : "\u2610"); box.setTextSize(15); box.setTextColor(d ? Ui.GREEN : 0xFFD8D4C8);
-            row.addView(box, new LinearLayout.LayoutParams(dp(24), LinearLayout.LayoutParams.WRAP_CONTENT));
+            box.setText(d ? "\u2611" : "\u2610"); box.setTextSize(20); box.setTextColor(d ? Ui.GREEN : 0xFFD8D4C8);
+            row.addView(box, new LinearLayout.LayoutParams(dp(32), LinearLayout.LayoutParams.WRAP_CONTENT));
             TextView it = new TextView(ctx);
-            it.setText(items.get(k)[pt ? 1 : 0]); it.setTextSize(11); it.setTextColor(d ? Ui.DIM : Ui.TXT);
+            it.setText(items.get(k)[pt ? 1 : 0]); it.setTextSize(14); it.setTextColor(d ? Ui.DIM : Ui.TXT);
             row.addView(it, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             TextView rs = new TextView(ctx);
-            rs.setText(items.get(k)[2]); rs.setTextSize(9); rs.setTypeface(Typeface.MONOSPACE, Typeface.BOLD); rs.setTextColor(d ? Ui.GREEN : Ui.CYAN);
+            rs.setText(items.get(k)[2]); rs.setTextSize(11); rs.setTypeface(Typeface.MONOSPACE, Typeface.BOLD); rs.setTextColor(d ? Ui.GREEN : Ui.CYAN);
             row.addView(rs);
             row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { Checklist.toggle(fam, ph, idx); checkSig = ""; renderCheck(); } });
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rp.bottomMargin = dp(3);
+            rp.bottomMargin = dp(6);
             checkList.addView(row, rp);
         }
         TextView clr = chip(Api.t(ctx, "Clear this list", "Limpar esta lista"), false, new View.OnClickListener() { @Override public void onClick(View v) { Checklist.clearPhase(fam, ph); checkSig = ""; renderCheck(); } });
