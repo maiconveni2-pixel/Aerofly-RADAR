@@ -1218,7 +1218,14 @@ final class Overlay {
     private final java.util.ArrayList<Integer> historico = new java.util.ArrayList<>();
     private boolean ladoPronto;
 
+    private boolean efbFora; // o EFB abriu outra página (cartas, radar...)
+
     private void voltar() {
+        if (page == 0 && efbFora && efbWeb != null) {
+            if (efbWeb.canGoBack()) efbWeb.goBack();
+            else { efbUrl = ""; loadEfb(); }
+            return;
+        }
         page = historico.isEmpty() ? 0 : historico.remove(historico.size() - 1);
         miniView = page == 3;
         refresh(); updateFlight();
@@ -1228,33 +1235,15 @@ final class Overlay {
     private void montarLado() {
         if (ladoPronto || keyRow == null || !(keyRow.getParent() instanceof LinearLayout)) return;
         ladoPronto = true;
-        LinearLayout panel = (LinearLayout) keyRow.getParent();
-        LinearLayout corpo = new LinearLayout(ctx);
-        corpo.setOrientation(LinearLayout.VERTICAL);
-        panel.removeView(keyRow);
-        while (panel.getChildCount() > 0) {
-            View v = panel.getChildAt(0);
-            panel.removeViewAt(0);
-            corpo.addView(v);
-        }
-        keyRow.setOrientation(LinearLayout.VERTICAL);
-        keyRow.setGravity(Gravity.CENTER_HORIZONTAL);
-        keyRow.setBackground(Ui.shape(ctx, 0xFF07101F, 0x55315F99, 12));
-        for (int i = 0; i < keyRow.getChildCount(); i++) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-            p.setMargins(dp(3), dp(3), dp(3), dp(3));
-            keyRow.getChildAt(i).setLayoutParams(p);
-        }
+        keyRow.removeAllViews();
         TextView back = new TextView(ctx);
-        back.setText("← Voltar"); back.setTextSize(9); back.setTextColor(0xFFEAF2FF); back.setGravity(Gravity.CENTER);
-        back.setBackground(Ui.ripple(ctx, 0xFF0E3A75, 0x44FFFFFF, 10));
+        back.setText("←"); back.setTextSize(20); back.setTextColor(0xFFEAF2FF); back.setGravity(Gravity.CENTER);
+        back.setBackground(Ui.ripple(ctx, 0xFF0B1830, 0x881E6F8C, 12));
         back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { voltar(); } });
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38));
-        bp.setMargins(dp(3), dp(3), dp(3), dp(3));
-        keyRow.addView(back, 0, bp);
-        panel.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(keyRow, new LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.MATCH_PARENT));
-        panel.addView(corpo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+        keyRow.addView(back, new LinearLayout.LayoutParams(dp(44), dp(36)));
+        ViewGroup.LayoutParams linha = keyRow.getLayoutParams();
+        linha.height = dp(40);
+        keyRow.setLayoutParams(linha);
     }
 
     private void openPage(int n) {
@@ -1623,6 +1612,10 @@ final class Overlay {
         efb.getSettings().setUseWideViewPort(true);
         efb.getSettings().setLoadWithOverviewMode(true);
         efb.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public void doUpdateVisitedHistory(android.webkit.WebView v, String url, boolean reload) {
+                efbFora = !url.startsWith(BuildConfig.SERVER_URL + "/efb");
+                if (keyRow != null && page == 0) keyRow.setVisibility(efbFora ? View.VISIBLE : View.GONE);
+            }
             // sem internet o menu lateral não carrega: devolve as teclas de cima
             @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest req,
                     android.webkit.WebResourceError err) {
@@ -1820,9 +1813,16 @@ final class Overlay {
             p.setColor(Ui.CYAN); c.drawCircle(x0, cy, dp(3), p);
             p.setColor(0xFF8A9096); c.drawCircle(x1, cy, dp(3), p);
             p.setColor(0xFFFFFFFF);
-            float s = dp(7);
+            // silhueta de avião apontando para o destino
+            float[] q = {0,-10, 2,-3, 10,2, 10,4, 2,2, 1.5f,7, 4,9, 4,10.5f, 0,9.5f,
+                    -4,10.5f, -4,9, -1.5f,7, -2,2, -10,4, -10,2, -2,-3};
+            float e = dp(1.1f);
             pl.reset();
-            pl.moveTo(xp + s, cy); pl.lineTo(xp - s * 0.7f, cy - s * 0.8f); pl.lineTo(xp - s * 0.3f, cy); pl.lineTo(xp - s * 0.7f, cy + s * 0.8f); pl.close();
+            for (int i = 0; i < q.length; i += 2) {
+                float px = xp - q[i + 1] * e, py = cy + q[i] * e;
+                if (i == 0) pl.moveTo(px, py); else pl.lineTo(px, py);
+            }
+            pl.close();
             c.drawPath(pl, p);
         }
     }
@@ -2040,7 +2040,8 @@ final class Overlay {
         fitPages();
         bHome.setVisibility(View.GONE);
         if (big) montarLado();
-        keyRow.setVisibility(big && (page != 0 || efbFalhou) ? View.VISIBLE : View.GONE); // no EFB o menu é o da página
+        keyRow.setVisibility(big && (page != 0 || efbFalhou || efbFora) ? View.VISIBLE : View.GONE);
+// no EFB o menu é o da página
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);
         if (big) { styleKeys(); updateClock(); if (expanded) retint(panel, true); }
         bHide.setVisibility(big ? View.GONE : View.VISIBLE);
