@@ -48,4 +48,24 @@ function ver(){const k=(faixa.className.match(/t-([a-z]+)/)||[])[1];
 radar.onclick=e=>{e.stopPropagation();noRadar=true;if(window.showTab)showTab('traffic');ver()};
 abas.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){noRadar=false;setTimeout(ver,0)}},true);
 new MutationObserver(ver).observe(faixa,{attributes:true,attributeFilter:['class']});ver()})();
+</script>
+<style>
+#bar{position:relative;display:flex!important;align-items:center;gap:8px;min-height:0!important;padding:4px 8px!important}
+#mais3{width:30px;height:34px;padding:0!important;font-size:22px;line-height:1;flex:none}
+#maisCaixa{display:none;position:absolute;left:6px;top:100%;z-index:3000;width:250px;flex-direction:column;gap:8px;padding:10px;background:#0a1628;border:1px solid #2f7bd9;border-radius:12px}
+#maisCaixa.aberta{display:flex}#maisCaixa>*{width:100%;margin:0!important}
+#telaTit{font-size:16px!important;padding:4px 10px!important}
+#tabs{padding:4px!important}#tabs button{min-height:36px!important;font-size:12px!important}
+</style><script>
+(()=>{
+// dentro do tablet, a página inteira fica menor
+if(window.Tablet){const v=document.querySelector('meta[name=viewport]');if(v)v.content='width=600'}
+const barra=document.getElementById('bar');if(!barra)return;
+const mais=document.createElement('button'),caixa=document.createElement('div');
+mais.id='mais3';mais.textContent='\u22ee';mais.title='Opções';caixa.id='maisCaixa';
+while(barra.firstChild)caixa.append(barra.firstChild);
+barra.append(mais,caixa);
+mais.onclick=e=>{e.stopPropagation();caixa.classList.toggle('aberta')};
+document.addEventListener('click',e=>{if(!caixa.contains(e.target))caixa.classList.remove('aberta')});
+setTimeout(()=>dispatchEvent(new Event('resize')),200)})();
 </script>`;

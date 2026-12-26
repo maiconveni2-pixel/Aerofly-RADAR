@@ -22,15 +22,14 @@ main{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:conta
 <div class="g"><div class="c"><h4>CONDIÇÕES NO DESTINO</h4><div class="n" id="temp">-</div><small id="vento">Informe o destino</small></div>
 <div class="c"><h4>COMBUSTÍVEL (SIMBRIEF)</h4><div class="n" id="fuel">-</div><small>Total de rampa</small></div>
 <div class="c"><h4>CINTOS</h4><div class="n" id="luz">OFF</div><button id="cinto">Ligar / desligar</button></div></div>
-<div class="g" style="grid-template-columns:1fr 1fr"><div class="c"><h4>PLANO DE VOO</h4><div id="fixos"><small>Importe em Plano.</small></div><b id="total"></b></div><div class="c"><h4>MAPA</h4><div id="mapa" style="height:240px;border-radius:10px"></div></div></div>
+<div class="g" style="grid-template-columns:1fr 1fr"><div class="c"><h4>PLANO DE VOO</h4><div id="fixos"><small>Importe em Plano.</small></div><b id="total"></b></div><div><div class="c"><h4>MAPA</h4><div id="mapa" style="height:240px;border-radius:10px"></div></div><div class="c"><h4>AERONAVE</h4><div id="aviao"><small>Preencha a matrícula no app.</small></div></div></div></div>
 <div class="g"><div class="c"><h4>STATUS DO VOO</h4><div id="status">Sem plano</div><small id="prox"></small></div>
 <div class="c"><h4>CARTA ATUAL</h4><img id="mini" alt=""><button data-a="cartas">Abrir cartas</button></div>
 <div class="c"><h4>DOCUMENTOS</h4><button data-a="cartas">Cartas</button> <button data-a="notas">Anotações</button> <a class="b" href="https://aisweb.decea.mil.br" target="_blank">AISWEB</a></div></div>
 <div class="g"><div class="c" style="grid-column:span 2"><h4>PESO E BALANÇO (digite em kg)</h4><input id="p1" type="number" placeholder="Peso vazio"><input id="p2" type="number" placeholder="Carga e passageiros"><input id="p3" type="number" placeholder="Combustível"><input id="p4" type="number" placeholder="Máximo de decolagem"><div class="n" id="peso">-</div></div>
 <div class="c"><h4>CHECKLIST</h4><div id="check"></div></div></div>
 <div class="c"><h4>ACESSO RÁPIDO</h4><div class="g"><button id="calc">Calculadora</button><button id="conv">Conversor</button><button id="crono">Cronômetro</button>
-<button data-a="notas">Anotações</button><button id="clima">Clima</button><a class="b" href="https://aisweb.decea.mil.br/?i=notam" target="_blank">NOTAMs</a></div><div class="n" id="res"></div></div>
-<div class="c"><h4>AERONAVE</h4><div id="aviao"><small>Preencha a matrícula no app.</small></div></div></section>
+<button data-a="notas">Anotações</button><button id="clima">Clima</button><a class="b" href="https://aisweb.decea.mil.br/?i=notam" target="_blank">NOTAMs</a></div><div class="n" id="res"></div></div></section>
 <section id="plano"><div class="c"><h4>SIMBRIEF</h4><input id="user" placeholder="Usuário ou Pilot ID"><button id="importar">Importar</button><div id="ofp"></div></div></section>
 <section id="cartas"><div class="c"><h4>CARTAS</h4><input id="icao" maxlength="4" placeholder="Aeroporto (ICAO)"><button id="buscar">Buscar</button> <button id="add">Adicionar imagem</button><input id="arq" type="file" accept="image/*" hidden><div id="lista"></div><img id="img" alt=""></div></section>
 <section id="notas"><div class="c"><h4>ANOTAÇÕES</h4><textarea id="txt" rows="12"></textarea></div></section>
@@ -52,7 +51,8 @@ async function clima(k){if(k.length!==4)return;try{const m=await(await fetch('/e
 function rota(de,para,alt){$('de').textContent=de||'----';$('para').textContent=para||'----';$('fl').textContent=alt>999?'FL'+String(Math.round(alt/100)).padStart(3,'0'):'';clima(para||'')}
 const nm=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 6880*Math.asin(Math.sqrt(x))};
 function desenhar(f){if(!mapa){setTimeout(()=>mapa&&desenhar(f),500);return}linha.clearLayers();
- const p=f.map(x=>[x.lat,x.lon]);L.polyline(p,{color:'#22d3c5',weight:3}).addTo(linha);mapa.fitBounds(p,{padding:[20,20]})}
+ const p=f.map(x=>[x.lat,x.lon]);L.polyline(p,{color:'#22d3c5',weight:3}).addTo(linha);
+ const enquadrar=()=>{const c=mapa.getContainer();if(!c.clientWidth||!c.clientHeight){setTimeout(enquadrar,500);return}mapa.invalidateSize();mapa.fitBounds(p,{padding:[20,20],maxZoom:11})};enquadrar()}
 function mostrar(p){plano=p;const f=p.fixos,v=n=>(p.resumo.find(r=>r[0]===n)||[])[1];let t=0;$('fixos').textContent='';
  f.forEach((x,i)=>{const d=i?nm(f[i-1],x):0;t+=d;const l=el('div','');l.className='fix';l.append(el('b',x.n),el('small',i?d.toFixed(0)+' NM':''));$('fixos').append(l)});
  desenhar(f);$('status').textContent='Plano carregado';$('prox').textContent=f[1]?'Primeiro ponto: '+f[1].n:'';
@@ -100,7 +100,7 @@ if(window.L){mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setV
    if(eu&&nome===eu){const icone=L.divIcon({className:'',iconSize:[30,30],html:'<svg viewBox="0 0 24 24" width="30" height="30" style="transform:rotate('+(+a.heading_true||0)+'deg)"><path fill="#fff" stroke="#000" d="M12 1l1.6 3v5l9 5.5v2.2l-9-2.8v5l2.6 2v1.8L12 21.6l-4.2 1.1v-1.8l2.6-2v-5l-9 2.8v-2.2l9-5.5V4z"/></svg>'});
     if(!meu)meu=L.marker(p,{icon:icone}).addTo(mapa);else meu.setLatLng(p).setIcon(icone);
     const u=rastro.getLatLngs().slice(-1)[0];if(!u||Math.abs(u.lat-p[0])+Math.abs(u.lng-p[1])>.002)rastro.addLatLng(p);
-    if(!centrado){mapa.setView(p,9);centrado=true}else mapa.panTo(p)}
+    if(!linha.getLayers().length){if(!centrado){mapa.setView(p,9);centrado=true}else mapa.panTo(p)}}
    else L.circleMarker(p,{radius:5,color:'#4da3ff'}).bindTooltip(String(a.nick||nome).replace(/[<>&]/g,'')).addTo(trafego)}}catch(e){}setTimeout(ver,4000)};ver()}
 const reg=(q.get('livery')||'').trim().toUpperCase();
 if(reg.length>3){const l=el('img','');l.style.cssText='height:56px;border-radius:10px;margin:4px 0;display:block';l.onerror=()=>{l.remove();c2.remove()};
