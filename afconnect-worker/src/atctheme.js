@@ -68,4 +68,23 @@ barra.append(mais,caixa);
 mais.onclick=e=>{e.stopPropagation();caixa.classList.toggle('aberta')};
 document.addEventListener('click',e=>{if(!caixa.contains(e.target))caixa.classList.remove('aberta')});
 setTimeout(()=>dispatchEvent(new Event('resize')),200)})();
+</script>
+<script>
+(()=>{
+// teclado do celular nos campos do radar (dentro do tablet)
+const campo=e=>e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea');
+if(window.Tablet&&window.Tablet.teclado){let t;const abre=e=>{if(campo(e)){clearTimeout(t);window.Tablet.teclado(true)}};
+ document.addEventListener('focusin',abre);document.addEventListener('click',abre,true);
+ document.addEventListener('focusout',e=>{if(campo(e))t=setTimeout(()=>window.Tablet.teclado(false),300)})}
+// a lista suspensa não abre na janela flutuante: vira botões
+const alc=document.getElementById('range');
+if(window.Tablet&&alc){const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:4px';
+ const marca=()=>{for(const b of g.children)b.style.background=b.dataset.v===alc.value?'#1665d8':''};
+ for(const o of alc.options){const b=document.createElement('button');b.textContent=o.textContent.replace(/ ?nm/i,'');b.dataset.v=o.value;
+  b.onclick=e=>{e.stopPropagation();alc.value=o.value;alc.dispatchEvent(new Event('change',{bubbles:true}));marca()};g.append(b)}
+ alc.style.display='none';alc.after(g);marca()}
+document.documentElement.classList.add('pronto')})();
 </script>`;
+
+// vai no <head>: esconde a barra antiga até os três pontinhos estarem prontos
+export const CABECA = `<style>html:not(.pronto) #bar{visibility:hidden;height:40px;overflow:hidden}</style>`;

@@ -7,9 +7,10 @@ import { fetchGraph, diag as taxiDiag, nearest, startFor, noUturn, exitAhead, ex
 // Community backend for the Abflug Android client (v1.5.0) on Cloudflare Workers.
 // All state lives in one Durable Object (in memory, TTL-based).
 import ATC_HTML from "./atc.js";
-import ATC_TEMA from "./atctheme.js";
+import ATC_TEMA, { CABECA as ATC_CABECA } from "./atctheme.js";
 const fimAtc = ATC_HTML.lastIndexOf("</body>");
-const ATC_PAGINA = fimAtc < 0 ? ATC_HTML + ATC_TEMA : ATC_HTML.slice(0, fimAtc) + ATC_TEMA + ATC_HTML.slice(fimAtc);
+const ATC_PAGINA = (fimAtc < 0 ? ATC_HTML + ATC_TEMA : ATC_HTML.slice(0, fimAtc) + ATC_TEMA + ATC_HTML.slice(fimAtc))
+  .replace("</head>", () => ATC_CABECA + "</head>");
 import MAP_HTML from "./map.js";
 import MANAGER_HTML from "./manager.js";
 import PLAYERS_HTML from "./players.js";
