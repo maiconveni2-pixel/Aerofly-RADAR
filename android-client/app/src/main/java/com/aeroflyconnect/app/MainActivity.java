@@ -418,9 +418,22 @@ public class MainActivity extends Activity {
     @Override protected void onStart() { super.onStart(); EventAlarm.visible++; }
     @Override protected void onStop() { super.onStop(); EventAlarm.visible = Math.max(0, EventAlarm.visible - 1); }
 
+    /** Pede uma vez para o Android não encerrar o app em segundo plano. */
+    private void pedirSemRestricaoDeBateria() {
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        android.content.SharedPreferences prefs = getSharedPreferences("radar", MODE_PRIVATE);
+        if (pm.isIgnoringBatteryOptimizations(getPackageName()) || prefs.getBoolean("bateria", false)) return;
+        prefs.edit().putBoolean("bateria", true).apply();
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) { }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        pedirSemRestricaoDeBateria();
         // Back from the system permission screen: redraw Settings with the new state.
         if (awaitingOverlay) { awaitingOverlay = false; if (inSettings) showSettings(); }
     }

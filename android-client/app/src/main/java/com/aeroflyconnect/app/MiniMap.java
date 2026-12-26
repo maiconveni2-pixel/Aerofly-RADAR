@@ -119,7 +119,7 @@ final class MiniMap {
             s.setDomStorageEnabled(true);
             s.setCacheMode(WebSettings.LOAD_DEFAULT);
             web.addJavascriptInterface(new Object() { @JavascriptInterface public void pip() { } }, "Android");   // app-fed mode, no PiP button
-            web.setWebViewClient(new WebViewClient() {
+            web.setWebViewClient(new SafeClient() {
                 @Override public void onPageFinished(WebView v, String u) {
                     if (failed) return;
                     ready = true; lastOwn = "";

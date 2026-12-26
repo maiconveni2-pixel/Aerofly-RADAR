@@ -48,7 +48,7 @@ public class ControllerActivity extends Activity {
                 });
             }
         });
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new SafeClient() {
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) showError();
             }

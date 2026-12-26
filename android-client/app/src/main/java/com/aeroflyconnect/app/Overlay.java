@@ -1611,7 +1611,12 @@ final class Overlay {
         efb.getSettings().setDomStorageEnabled(true);
         efb.getSettings().setUseWideViewPort(true);
         efb.getSettings().setLoadWithOverviewMode(true);
-        efb.setWebViewClient(new android.webkit.WebViewClient() {
+        efb.setWebViewClient(new SafeClient() {
+            @Override public boolean onRenderProcessGone(android.webkit.WebView v,
+                    android.webkit.RenderProcessGoneDetail d) {
+                efbWeb = null; efbUrl = ""; efbFalhou = true;
+                return super.onRenderProcessGone(v, d);
+            }
             @Override public void doUpdateVisitedHistory(android.webkit.WebView v, String url, boolean reload) {
                 efbFora = !url.startsWith(BuildConfig.SERVER_URL + "/efb");
                 if (keyRow != null && page == 0) keyRow.setVisibility(efbFora ? View.VISIBLE : View.GONE);
@@ -2040,6 +2045,8 @@ final class Overlay {
         fitPages();
         bHome.setVisibility(View.GONE);
         if (big) montarLado();
+        // página do EFB parada quando não está na tela: menos memória e bateria
+        if (efbWeb != null) { if (big && page == 0) efbWeb.onResume(); else efbWeb.onPause(); }
         keyRow.setVisibility(big && (page != 0 || efbFalhou || efbFora) ? View.VISIBLE : View.GONE);
 // no EFB o menu é o da página
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);

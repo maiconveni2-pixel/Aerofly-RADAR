@@ -26,6 +26,11 @@ final class RadarHero extends View {
         plane.close();
     }
 
+    @Override protected void onWindowVisibilityChanged(int v) {
+        super.onWindowVisibilityChanged(v);
+        if (v == VISIBLE) invalidate();
+    }
+
     @Override protected void onMeasure(int w, int h) {
         setMeasuredDimension(MeasureSpec.getSize(w), (int) (190 * d));
     }
@@ -71,6 +76,6 @@ final class RadarHero extends View {
         p.setTextSize(12 * d);
         c.drawText("Multiplayer e ATC ao vivo", 22 * d, cy + 54 * d, p);
         c.restore();
-        postInvalidateDelayed(50);
+        if (getWindowVisibility() == VISIBLE && isShown()) postInvalidateDelayed(80);
     }
 }

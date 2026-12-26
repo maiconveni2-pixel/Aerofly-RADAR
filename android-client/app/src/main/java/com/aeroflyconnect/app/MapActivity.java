@@ -52,7 +52,7 @@ public class MapActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.addJavascriptInterface(new Bridge(), "Android");
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new SafeClient() {
             @Override public void onPageFinished(WebView v, String url) { if (!failed) { pageReady = true; lastOwnJs = ""; syncPip(); pushOwnTrace(); } }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) showError();
