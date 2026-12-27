@@ -263,13 +263,31 @@ final class Ui {
     static View withNav(Context c, View content, int tab, String[] labels, final View.OnClickListener[] clicks) {
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout topo = new LinearLayout(c);
+        topo.setGravity(tab == 4 ? android.view.Gravity.START : android.view.Gravity.END);
+        topo.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), 0);
+        android.widget.FrameLayout eng = new android.widget.FrameLayout(c);
+        eng.setBackground(ripple(c, 0xFF0B1830, 0x6622D3C5, 14));
+        if (tab == 4) {
+            TextView volta = new TextView(c);
+            volta.setText("←"); volta.setTextSize(20); volta.setTextColor(0xFFEAF2FF);
+            volta.setGravity(android.view.Gravity.CENTER);
+            eng.addView(volta, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            eng.setOnClickListener(clicks[0]);
+        } else {
+            eng.addView(new IconView(c, ICON_GEAR, CYAN), new android.widget.FrameLayout.LayoutParams(
+                    dp(c, 22), dp(c, 22), android.view.Gravity.CENTER));
+            eng.setOnClickListener(clicks[4]);
+        }
+        topo.addView(eng, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 40)));
+        root.addView(topo, new LinearLayout.LayoutParams(-1, -2));
         root.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackground(shape(c, 0xFF07132A, 0, 0));
         bar.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 8));
         int[] icons = {ICON_HOME, ICON_PLANE, ICON_CAL, ICON_PERSON, ICON_GEAR};
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             LinearLayout it = new LinearLayout(c);
             it.setOrientation(LinearLayout.VERTICAL);
             it.setGravity(android.view.Gravity.CENTER);

@@ -701,12 +701,29 @@ final class Overlay {
             micBtn.setOnTouchListener(new View.OnTouchListener() {
                 @Override public boolean onTouch(View v, MotionEvent e) {
                     int a = e.getActionMasked();
+                    if (!Mic.available(ctx)) { // sem permissão: abre a tela para liberar o microfone
+                        if (a == MotionEvent.ACTION_UP && !Api.voiceOn(ctx)) {
+                            android.widget.Toast.makeText(ctx, "Ligue a Voz nos ajustes do app",
+                                    android.widget.Toast.LENGTH_LONG).show();
+                            return true;
+                        }
+                        if (a == MotionEvent.ACTION_UP) try {
+                            android.widget.Toast.makeText(ctx, "Permita o Microfone em Permissões",
+                                    android.widget.Toast.LENGTH_LONG).show();
+                            ctx.startActivity(new android.content.Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    android.net.Uri.parse("package:" + ctx.getPackageName()))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                            setExpanded(false);
+                        } catch (Exception ignored) { }
+                        return true;
+                    }
                     if (a == MotionEvent.ACTION_DOWN) micDown();
                     else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) micUp();
                     return true;
                 }
             });
-            if (Mic.available(ctx)) {
+            {
                 LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(30), dp(30));
                 mp.leftMargin = dp(3);
                 chatRow.addView(micBtn, mp);
@@ -1626,6 +1643,16 @@ final class Overlay {
                 h.post(new Runnable() { @Override public void run() { if (n == -2) voltar(); else if (n < 0) powerOff(); else openPage(n); } });
             }
             // abre o teclado do celular quando um campo do EFB é tocado
+            @android.webkit.JavascriptInterface public void navegador(final String url) {
+                h.post(new Runnable() { @Override public void run() {
+                    if (url == null || !url.startsWith("https://")) return;
+                    try {
+                        ctx.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                        setExpanded(false); // recolhe o tablet para o navegador aparecer
+                    } catch (Exception ignored) { }
+                } });
+            }
             @android.webkit.JavascriptInterface public void teclado(final boolean abrir) {
                 h.post(new Runnable() { @Override public void run() { tecladoEfb(abrir); } });
             }
@@ -1650,6 +1677,10 @@ final class Overlay {
         }
         criarEfb();
         homeInfo = new TextView(ctx);
+        homeInfo.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            if (efbWeb != null) { homePane.removeView(efbWeb); efbWeb.destroy(); efbWeb = null; }
+            efbUrl = ""; efbFora = false; efbFalhou = false; criarEfb();
+        } });
         homeInfo.setTextSize(10); homeInfo.setTextColor(Ui.DIM); homeInfo.setGravity(Gravity.CENTER); homeInfo.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams hi = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         hi.topMargin = dp(14);
@@ -2053,8 +2084,6 @@ final class Overlay {
         fitPages();
         bHome.setVisibility(View.GONE);
         if (big) montarLado();
-        // página do EFB parada quando não está na tela: menos memória e bateria
-        if (efbWeb != null) { if (big && page == 0) efbWeb.onResume(); else efbWeb.onPause(); }
         keyRow.setVisibility(big && (page != 0 || efbFalhou || efbFora) ? View.VISIBLE : View.GONE);
 // no EFB o menu é o da página
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);

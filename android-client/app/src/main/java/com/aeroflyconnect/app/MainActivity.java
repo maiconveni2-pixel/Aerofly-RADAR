@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.heading(this, title));
         root.addView(c, Ui.lp(this, 14));
+        // cartão dos ajustes: degradê, borda e cantos mais redondos
+        c.setBackground(Ui.grad(this, 0xFF0E2140, 0xFF081428, 0x6622D3C5, 24));
         return c;
     }
 
