@@ -33,11 +33,11 @@ main{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:conta
 <section id="plano"><div class="c"><h4>SIMBRIEF</h4><input id="user" placeholder="Usuário ou Pilot ID"><button id="importar">Importar</button><div id="ofp"></div></div></section>
 <section id="cartas"><div class="c"><h4>CARTAS</h4><input id="icao" maxlength="4" placeholder="Aeroporto (ICAO)"><button id="buscar">Buscar</button> <button id="add">Adicionar imagem</button><input id="arq" type="file" accept="image/*" hidden><div id="lista"></div><img id="img" alt=""></div></section>
 <section id="notas"><div class="c"><h4>ANOTAÇÕES</h4><textarea id="txt" rows="12"></textarea></div></section>
-<section id="atc"><div class="c"><h4>ATC</h4><a class="b" href="/atc">Radar do controlador</a></div></section></main>
+<section id="fichas"><div class="c"><h4>FICHAS DOS PILOTOS ONLINE</h4><small id="quantos">Carregando...</small></div><div id="pilotos"></div></section></main>
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);
 const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-const abas=[['inicio','⌂','Início'],['plano','☰','Plano'],['cartas','▤','Cartas'],['notas','✎','Notas'],['atc','◎','Radar']];
+const abas=[['inicio','⌂','Início'],['plano','☰','Plano'],['cartas','▤','Cartas'],['notas','✎','Notas'],['fichas','☷','Fichas']];
 function ir(id){for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);
  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.a===id)}
 for(const [id,i,n] of abas){const b=el('button',n);b.dataset.a=id;b.prepend(el('b',i));document.querySelector('nav').append(b)}
@@ -112,6 +112,30 @@ if(reg.length>3)fetch('https://api.planespotters.net/pub/photos/reg/'+encodeURIC
 const campo=e=>e.target.matches&&e.target.matches('input:not([type=file]),textarea');
 if(window.Tablet&&window.Tablet.teclado){let t;document.addEventListener('focusin',e=>{if(campo(e)){clearTimeout(t);window.Tablet.teclado(true)}});
  document.addEventListener('focusout',e=>{if(campo(e))t=setTimeout(()=>window.Tablet.teclado(false),300)})}
+// no tablet, radar e sites externos abrem no navegador (pesados demais para a janela flutuante)
+if(window.Tablet){const fora=u=>{if(window.Tablet.navegador)window.Tablet.navegador(u);else alert('Atualize o app para abrir o radar.')};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=new URL(a.getAttribute('href'),location.origin);
+  if(u.origin!==location.origin||u.pathname.startsWith('/atc')){e.preventDefault();fora(u.href)}},true);}
+// fichas: só leitura, sem funções de controlador
+let fichasAntes='';
+async function fichas(){if($('fichas').classList.contains('on')&&!document.hidden)try{
+ const r=await fetch('/api/traffic?lat=0&lon=0&radius_miles=25000',{headers:{'X-API-Key':'efb-fichas'}});if(!r.ok)throw 0;
+ const l=((await r.json()).aircraft||[]).filter(a=>!a.positions&&isFinite(a.latitude)).sort((a,b)=>String(a.callsign).localeCompare(String(b.callsign)));
+ $('quantos').textContent=l.length?l.length+(l.length===1?' piloto no ar':' pilotos no ar'):'Nenhum piloto no ar agora.';
+ const chave=JSON.stringify(l.map(a=>[a.callsign,Math.round(a.altitude_ft/100),Math.round(a.ground_speed/5),a.departure_airport,a.arrival_airport]));
+ if(chave!==fichasAntes){fichasAntes=chave;const caixa=$('pilotos');caixa.textContent='';
+  for(const a of l){const c=el('div','');c.className='c';c.style.cssText='display:flex;gap:10px;align-items:center';
+   const cs=String(a.callsign||'').toUpperCase(),q2=el('div',cs.slice(0,3)),t=el('div','');
+   q2.style.cssText='flex:none;width:52px;height:52px;border-radius:10px;background:#10233f;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-weight:700';
+   const i=el('img','');i.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff';i.onerror=()=>i.remove();
+   i.src='/efb/logo?cs='+encodeURIComponent(cs)+'&reg='+encodeURIComponent(a.airplane_livery||a.livery||'');q2.append(i);
+   const n=el('b',cs+(a.nick&&a.nick!==cs?'  •  '+a.nick:''));
+   t.append(n,el('div',(a.departure_airport||'----')+' → '+(a.arrival_airport||'----')),
+    el('small',(a.airplane_model||'Aeronave')+'  •  '+Math.round(a.altitude_ft||0)+' ft  •  '+Math.round(a.ground_speed||0)+' kt'));
+   c.append(q2,t);caixa.append(c)}}}
+ catch(e){$('quantos').textContent='Sem conexão com o servidor.'}
+ setTimeout(fichas,4000)}
+fichas();
 $('user').value=ler('sb');try{if(ler('ofp'))mostrar(JSON.parse(ler('ofp')))}catch(e){}
 if(q.get('arr')||q.get('dep'))rota(q.get('dep'),q.get('arr'),+q.get('alt')||0);
 </script></body></html>`;
