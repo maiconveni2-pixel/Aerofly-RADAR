@@ -1,5 +1,5 @@
 // Server access: one WebSocket during a flight (fewer billed requests), plain HTTP as fallback. Same protocol as the Android WsLink.
-const SERVER = "https://aeroflytest.caydanphoenix14.workers.dev";
+const SERVER = "https://abflug-community.maiconveni2.workers.dev";
 
 class Api {
   constructor({ key, group, mode, WebSocket, fetchFn }) {
