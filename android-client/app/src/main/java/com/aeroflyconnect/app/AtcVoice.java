@@ -190,7 +190,7 @@ final class AtcVoice {
     private static int le32(byte[] b, int o) { return le16(b, o) | (le16(b, o + 2) << 16); }
 
     /** 16-bit PCM WAV to mono samples. Returns null for anything else. */
-    private static short[] readWav(File f, int[] rateOut) throws IOException {
+    static short[] readWav(File f, int[] rateOut) throws IOException {
         byte[] b = new byte[(int) f.length()];
         FileInputStream in = new FileInputStream(f);
         try {

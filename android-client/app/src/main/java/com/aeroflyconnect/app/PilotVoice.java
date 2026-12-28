@@ -2,6 +2,8 @@ package com.aeroflyconnect.app;
 
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.io.File;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,6 +14,9 @@ final class PilotVoice {
     private static boolean pronta;
     private static String pendente;
     private static Locale idioma;
+    private static AtcVoice radio;   // mesmo chiado e estalo de rádio da torre
+    private static File pasta;
+    private static int numero;
 
     static synchronized void say(Context c, String texto, boolean fraseDoApp) {
         if (!Api.voiceOn(c) || texto == null || texto.trim().isEmpty()) return;
@@ -22,12 +27,17 @@ final class PilotVoice {
         else if (!fraseDoApp && l.startsWith("de")) idioma = Locale.GERMANY;
         else idioma = Locale.US;
         pendente = soletrar(texto);
+        pasta = c.getCacheDir();
+        if (radio == null) radio = new AtcVoice(c.getApplicationContext(), l.startsWith("pt") ? "pt" : "en");
         if (tts == null) {
             tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() {
                 @Override public void onInit(int status) {
                     synchronized (PilotVoice.class) {
                         pronta = status == TextToSpeech.SUCCESS;
-                        if (pronta) falar(); else tts = null;
+                        if (pronta) {
+                            tts.setOnUtteranceProgressListener(ouvinte());
+                            falar();
+                        } else tts = null;
                     }
                 }
             });
@@ -39,8 +49,26 @@ final class PilotVoice {
         tts.setLanguage(idioma);
         tts.setPitch(0.85f); // um tom abaixo, para não parecer a torre
         tts.setSpeechRate(1.05f);
-        tts.speak(pendente, TextToSpeech.QUEUE_ADD, null, "piloto");
+        String id = "piloto" + (numero++ % 4);
+        tts.synthesizeToFile(pendente, new android.os.Bundle(), new File(pasta, id + ".wav"), id);
         pendente = null;
+    }
+
+    /** Quando o áudio fica pronto, toca com o efeito de rádio. */
+    private static UtteranceProgressListener ouvinte() {
+        return new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onError(String id) { }
+            @Override public void onDone(String id) {
+                try {
+                    File f = new File(pasta, id + ".wav");
+                    int[] taxa = new int[1];
+                    short[] som = AtcVoice.readWav(f, taxa);
+                    f.delete();
+                    if (som != null && som.length > 0) radio.playPcm(som, taxa[0], null);
+                } catch (Exception ignored) { }
+            }
+        };
     }
 
     /** "AZU2866" vira "A Z U 2 8 6 6", como no rádio. */
