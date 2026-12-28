@@ -1,5 +1,5 @@
 # Builds the iPhone/iPad app (.ipa, UNSIGNED: sideload it with AltStore / Sideloadly / TrollStore, they sign it) on a GitHub Mac.
-# www = the PC app's renderer + core (pc-electron/) bundled for the phone, see ios/build.mjs. Release: ios-latest / AFConnect-iOS.ipa
+# www = the PC app's renderer + core (pc-electron/) bundled for the phone, see ios/build.mjs. Release: ios-latest / AeroflyRadar-iOS.ipa
 name: Build iOS app (.ipa)
 
 on:
@@ -35,7 +35,7 @@ jobs:
       - name: Cordova iOS project
         run: |
           npm install -g --no-audit --no-fund "cordova@$CORDOVA_VERSION"
-          cordova create "$RUNNER_TEMP/app" com.aeroflyconnect.ios "Aerofly Connect"
+          cordova create "$RUNNER_TEMP/app" com.aerofly.community.ios "Aerofly Radar"
           cd "$RUNNER_TEMP/app"
           rm -rf www && cp -R "$GITHUB_WORKSPACE/ios/www" www
           cp "$GITHUB_WORKSPACE/ios/config.xml" config.xml
@@ -55,15 +55,15 @@ jobs:
         run: |
           cd "$RUNNER_TEMP" && rm -rf Payload && mkdir Payload
           cp -R App.xcarchive/Products/Applications/*.app Payload/
-          zip -qry AFConnect-iOS.ipa Payload && ls -la AFConnect-iOS.ipa
+          zip -qry AeroflyRadar-iOS.ipa Payload && ls -la AeroflyRadar-iOS.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: AFConnect-iOS.ipa
-          path: ${{ runner.temp }}/AFConnect-iOS.ipa
+          name: AeroflyRadar-iOS.ipa
+          path: ${{ runner.temp }}/AeroflyRadar-iOS.ipa
           if-no-files-found: error
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ios-latest >/dev/null 2>&1 || gh release create ios-latest --title "Aerofly Connect iOS (unsigned IPA)" --notes "Rolling build. Unsigned: sideload with AltStore, Sideloadly or TrollStore." --target "$GITHUB_SHA"
-          gh release upload ios-latest "$RUNNER_TEMP/AFConnect-iOS.ipa" --clobber
+          gh release upload ios-latest "$RUNNER_TEMP/AeroflyRadar-iOS.ipa" --clobber
