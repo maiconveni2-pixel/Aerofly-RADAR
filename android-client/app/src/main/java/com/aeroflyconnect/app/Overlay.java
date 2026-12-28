@@ -2177,8 +2177,10 @@ final class Overlay {
                         if (ok) {
                             boolean pt = "pt".equals(Api.uiLang(ctx));
                             String cs = Api.callsign(ctx).trim().toUpperCase();
-                            RadioLog.add(true, "PILOT", r.equals("unable") ? (pt ? "Impossível" : "Unable") + (cs.isEmpty() ? "." : ", " + cs + ".")
-                                    : RadioLog.readback(pt, instruction(it.text), it.text, cs));
+                            String dito = r.equals("unable") ? (pt ? "Impossível" : "Unable") + (cs.isEmpty() ? "." : ", " + cs + ".")
+                                    : RadioLog.readback(pt, instruction(it.text), it.text, cs);
+                            RadioLog.add(true, "PILOT", dito);
+                            PilotVoice.say(ctx, dito, true);
                         }
                         setStatus(ok ? "" : Api.t(ctx, "Not sent, try again", "Não enviado, tente de novo"), 5000);
                     }
@@ -2338,7 +2340,7 @@ final class Overlay {
                 h.post(new Runnable() {
                     @Override public void run() {
                         chatBusy = false;
-                        if (feedback != null && (feedback.startsWith("Sent") || feedback.startsWith("Enviado"))) RadioLog.add(true, "PILOT", text);
+                        if (feedback != null && (feedback.startsWith("Sent") || feedback.startsWith("Enviado"))) { RadioLog.add(true, "PILOT", text); PilotVoice.say(ctx, text, false); }
                         if (sendBtn != null) { sendBtn.setEnabled(true); sendBtn.invalidate(); }
                         setStatus(feedback, 6000);
                     }
@@ -2564,9 +2566,12 @@ final class Overlay {
             @Override public void done(final String feedback) {
                 h.post(new Runnable() {
                     @Override public void run() {
-                        if (feedback != null && (feedback.startsWith("Request sent") || feedback.startsWith("Pedido enviado")))
-                            RadioLog.add(true, "PILOT", RadioLog.callFor("pt".equals(Api.uiLang(ctx)), type, altitude,
-                                    Api.callsign(ctx).trim().toUpperCase(), Phase.air, PilotService.contact));
+                        if (feedback != null && (feedback.startsWith("Request sent") || feedback.startsWith("Pedido enviado"))) {
+                            String dito = RadioLog.callFor("pt".equals(Api.uiLang(ctx)), type, altitude,
+                                    Api.callsign(ctx).trim().toUpperCase(), Phase.air, PilotService.contact);
+                            RadioLog.add(true, "PILOT", dito);
+                            PilotVoice.say(ctx, dito, true);
+                        }
                         setStatus(feedback, 5000);
                         h.postDelayed(unlockReq, 2500);   // the server allows one request every 2 s
                     }
