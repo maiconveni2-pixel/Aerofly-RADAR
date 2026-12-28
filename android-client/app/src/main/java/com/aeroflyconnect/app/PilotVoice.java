@@ -28,7 +28,12 @@ final class PilotVoice {
         else idioma = Locale.US;
         pendente = soletrar(texto);
         pasta = c.getCacheDir();
-        if (radio == null) radio = new AtcVoice(c.getApplicationContext(), l.startsWith("pt") ? "pt" : "en");
+        if (radio == null) {
+            radio = new AtcVoice(c.getApplicationContext(), l.startsWith("pt") ? "pt" : "en");
+            radio.piloto = true;
+        }
+        // segura a torre enquanto o áudio do piloto é preparado
+        AtcVoice.pilotoAte = System.currentTimeMillis() + 4000;
         if (tts == null) {
             tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() {
                 @Override public void onInit(int status) {
@@ -42,6 +47,20 @@ final class PilotVoice {
                 }
             });
         } else if (pronta) falar();
+    }
+
+    /** Deixa o motor de voz pronto, para não atrasar a primeira fala. */
+    static synchronized void preparar(Context c) {
+        if (tts != null || !Api.voiceOn(c)) return;
+        pasta = c.getCacheDir();
+        tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) {
+                synchronized (PilotVoice.class) {
+                    pronta = status == TextToSpeech.SUCCESS;
+                    if (pronta) { tts.setOnUtteranceProgressListener(ouvinte()); falar(); } else tts = null;
+                }
+            }
+        });
     }
 
     private static void falar() {

@@ -276,7 +276,20 @@ final class AtcVoice {
     }
 
     // ---------- playback ----------
+    /** Marca a voz do piloto; a torre espera ele terminar de falar. */
+    boolean piloto;
+    static volatile long pilotoAte;
+
     private void play(short[] pcm, int rate, Runnable onStart) throws Exception {
+        long limite = System.currentTimeMillis() + 15000;
+        while (!piloto && System.currentTimeMillis() < Math.min(pilotoAte, limite)) Thread.sleep(100);
+        synchronized (AtcVoice.class) { // uma voz de cada vez no rádio
+            if (piloto) pilotoAte = System.currentTimeMillis() + pcm.length * 1000L / rate + 700;
+            tocar(pcm, rate, onStart);
+        }
+    }
+
+    private void tocar(short[] pcm, int rate, Runnable onStart) throws Exception {
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
         AudioAttributes attr = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)

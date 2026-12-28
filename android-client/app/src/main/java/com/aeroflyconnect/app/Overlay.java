@@ -2084,6 +2084,7 @@ final class Overlay {
         fitPages();
         bHome.setVisibility(View.GONE);
         if (big) montarLado();
+        PilotVoice.preparar(ctx);
         keyRow.setVisibility(big && (page != 0 || efbFalhou || efbFora) ? View.VISIBLE : View.GONE);
 // no EFB o menu é o da página
         clockView.setVisibility(big ? View.VISIBLE : View.GONE);
@@ -2335,12 +2336,13 @@ final class Overlay {
         chatIn.setText("");
         endTyping();
         setStatus(Api.t(ctx, "Sending...", "Enviando..."), 0);
+        PilotVoice.say(ctx, text, false);
         PilotService.chat(ctx, text, new PilotService.ReqCb() {
             @Override public void done(final String feedback) {
                 h.post(new Runnable() {
                     @Override public void run() {
                         chatBusy = false;
-                        if (feedback != null && (feedback.startsWith("Sent") || feedback.startsWith("Enviado"))) { RadioLog.add(true, "PILOT", text); PilotVoice.say(ctx, text, false); }
+                        if (feedback != null && (feedback.startsWith("Sent") || feedback.startsWith("Enviado"))) RadioLog.add(true, "PILOT", text);
                         if (sendBtn != null) { sendBtn.setEnabled(true); sendBtn.invalidate(); }
                         setStatus(feedback, 6000);
                     }
@@ -2562,15 +2564,15 @@ final class Overlay {
         procOpen = false;
         autoExpanded = false;
         setStatus(Api.t(ctx, "Sending...", "Enviando..."), 0);
+        final String dito = RadioLog.callFor("pt".equals(Api.uiLang(ctx)), type, altitude,
+                Api.callsign(ctx).trim().toUpperCase(), Phase.air, PilotService.contact);
+        PilotVoice.say(ctx, dito, true);
         PilotService.request(ctx, type, altitude, new PilotService.ReqCb() {
             @Override public void done(final String feedback) {
                 h.post(new Runnable() {
                     @Override public void run() {
                         if (feedback != null && (feedback.startsWith("Request sent") || feedback.startsWith("Pedido enviado"))) {
-                            String dito = RadioLog.callFor("pt".equals(Api.uiLang(ctx)), type, altitude,
-                                    Api.callsign(ctx).trim().toUpperCase(), Phase.air, PilotService.contact);
                             RadioLog.add(true, "PILOT", dito);
-                            PilotVoice.say(ctx, dito, true);
                         }
                         setStatus(feedback, 5000);
                         h.postDelayed(unlockReq, 2500);   // the server allows one request every 2 s
