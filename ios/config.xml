@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.aeroflyconnect.ios" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-  <name>Aerofly Connect</name>
-  <description>Aerofly Connect for iPhone and iPad</description>
+<widget id="com.aerofly.community.ios" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+  <name>Aerofly Radar</name>
+  <description>Aerofly Radar for iPhone and iPad</description>
   <author email="none@example.com">Cayden</author>
   <content src="index.html" />
   <access origin="*" />
-  <allow-navigation href="https://aeroflytest.caydanphoenix14.workers.dev/*" />
+  <allow-navigation href="https://abflug-community.maiconveni2.workers.dev/*" />
   <allow-intent href="https://*/*" />
   <preference name="Orientation" value="all" />
   <preference name="BackgroundColor" value="0xff00414b" />
