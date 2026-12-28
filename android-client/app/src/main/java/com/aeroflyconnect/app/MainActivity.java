@@ -458,6 +458,21 @@ public class MainActivity extends Activity {
         return c;
     }
 
+    private void showFlights() {
+        stopTicker();
+        inSettings = true;
+        LinearLayout root = column();
+        TextView volta = text("←  " + Api.t(this, "Profile", "Perfil"), 16, true);
+        volta.setTextColor(Ui.CYAN);
+        volta.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showProfile(); } });
+        root.addView(volta);
+        FlightLog.fill(this, root);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(root);
+        sv.setBackgroundColor(0xFF050D1C);
+        setContentView(nav(sv, 3));
+    }
+
     private void showProfile() {
         stopTicker();
         leaveSettings();
@@ -517,6 +532,13 @@ public class MainActivity extends Activity {
         root.addView(r2, Ui.lp(this, 14));
 
         // flight logbook (web page: every completed flight of the signed-in account)
+        LinearLayout voos = Ui.card(this);
+        voos.setBackground(Ui.grad(this, 0xFF0F3A52, 0xFF0A1830, 0x8822D3C5, 22));
+        voos.addView(text("✈  " + Api.t(this, "Recorded flights", "Voos registrados"), 18, true));
+        voos.addView(dim(Api.t(this, "Saved on this phone after landing", "Salvos neste aparelho depois do pouso"), 12));
+        voos.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showFlights(); } });
+        root.addView(voos, Ui.lp(this, 14));
+
         LinearLayout lgc = Ui.card(this);
         lgc.setOrientation(LinearLayout.HORIZONTAL);
         lgc.setGravity(Gravity.CENTER_VERTICAL);
@@ -685,6 +707,11 @@ public class MainActivity extends Activity {
         });
         ScrollView sv = new ScrollView(this);
         sv.addView(root);
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View item = root.getChildAt(i);
+            if (item != voos && item instanceof LinearLayout && item.getBackground() != null)
+                item.setBackground(Ui.grad(this, 0xFF0E2140, 0xFF081428, 0x551E6F8C, 22));
+        }
         setContentView(nav(Ui.withBackground(this, sv, R.drawable.bg_settings), 3));
     }
 

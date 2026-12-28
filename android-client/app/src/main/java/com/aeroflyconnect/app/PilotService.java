@@ -198,6 +198,7 @@ public class PilotService extends Service {
                     lastAlt = pos.optDouble("altitude_ft", 0); lastVs = pos.optDouble("vertical_speed_ft_min", 0); hasPos = true;
                     addTrace(lastLat, lastLon, System.currentTimeMillis());
                     boolean airNow = Phase.phaseName.equals("air");
+                    FlightLog.tick(this, airNow, lastGs);
                     if (emergency && wasAir && !airNow) emergency = false;   // the server ends it at touchdown too
                     wasAir = airNow;
                     if (Phase.update(lastLat, lastLon, lastAlt, lastGs, lastHdg, pos.optDouble("vertical_speed_ft_min", 0), System.currentTimeMillis())) onPhase();
